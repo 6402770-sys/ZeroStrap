@@ -3,7 +3,7 @@
 Read this first in a new session. Keep it short and factual; update it at each milestone.
 
 - **Plan (scope + decisions):** ZeroStrap Expansion Plan v2 — https://claude.ai/artifact/YSqPU62S3HnVyMfXFLAmeU (sections 17–22 hold security rules, tests, roadmap, acceptance, files per phase).
-- **Branch:** `zerostrap-expansion` (base `main`). Nothing pushed or released; both need explicit approval.
+- **Branch:** `zerostrap-expansion` (base `main`). **Released v3.1.0** on 2026-11-01: PR #2 merged into `main` (`1f03d44`), GitHub release `v3.1.0` (Latest) with `ZeroStrap-3.1.0-win-x64.zip` built locally (single-file, framework-dependent). The CI tag `release` job needs Bloxstrap's SignPath secrets and does not apply here; releases are created with `gh release create`.
 - **Untracked, not ours:** `PR_DESCRIPTION.md` — leave it.
 
 ## Status (2026-11-01)
