@@ -3,7 +3,7 @@
 Read this first in a new session. Keep it short and factual; update it at each milestone.
 
 - **Plan (scope + decisions):** ZeroStrap Expansion Plan v2 — https://claude.ai/artifact/YSqPU62S3HnVyMfXFLAmeU (sections 17–22 hold security rules, tests, roadmap, acceptance, files per phase).
-- **Branch:** `zerostrap-expansion` (base `main`). Nothing pushed or released; both need explicit approval.
+- **Branch:** `zerostrap-expansion` (base `main`). **Released v3.1.0** on 2026-11-01: PR #2 merged into `main` (`1f03d44`), GitHub release `v3.1.0` (Latest) with `ZeroStrap-3.1.0-win-x64.zip` built locally (single-file, framework-dependent). The CI tag `release` job needs Bloxstrap's SignPath secrets and does not apply here; releases are created with `gh release create`.
 - **Untracked, not ours:** `PR_DESCRIPTION.md` — leave it.
 
 ## Status (2026-11-01)
@@ -29,6 +29,25 @@ Read this first in a new session. Keep it short and factual; update it at each m
 | 11a Macro engine: game-key shortcuts, 8 concurrent macros, shared key ownership | `11fbdc8` | done — 1147/1147 tests |
 | 11b Macro Studio UI: Stop all, running dots, shared-shortcut note, in-game overlay | `3f0597c` | done — 1151/1151 tests, UI smoke-tested |
 | 11c Background macro host (macros keep working with ZeroStrap closed) | see `git log` | done — 1158/1158 tests, hand-over smoke-tested |
+| 12 (2026-12-01) launch fix, own Rich Presence, one tray icon, launch diagnostics, backups, game profiles | — | done — 1313/1313 tests; see "Phase 12" below |
+
+## Phase 12 (2026-12-01)
+- **Launch fix:** `OffsetLoader.LoadAsync(expectedBuild)` skips offset dumps for another build or with no `ClientVersion`; `MemoryFlagInjector` treats an unversioned dump as a mismatch (an unversioned ntgetwritewatch dump crashed Roblox at launch). Owner decided: keep the FVariables catalog and the Theo offset sources as they are (do not re-propose).
+- **Rich Presence:** own Discord app `1577386842607718420`; small image = `IconZeroStrap.png` via raw GitHub URL on `6402770-sys/ZeroStrap` main (moving/renaming that file breaks the logo). Verified by owner in Discord.
+- **One tray icon:** watcher menu has a Macros section; IPC in `Macros/MacroHostIpc.cs` + `UI/Utility/MacroHostClient.cs` (events `ZeroStrap-MacroHost-Alive/StopPlaying/TurnOff`, MMF `ZeroStrap-MacroHost-Status`, watcher presence `ZeroStrap-WatcherTray`). Not seen on screen yet.
+- **Launch diagnostics:** `UI/Utility/LaunchFailureDiagnosis.cs`, `LastGoodFlags.cs`, `UI/Elements/Dialogs/LaunchFailureDialog`; `-nomemflags` launch flag. Dialog never shown on screen yet.
+- **Backups:** `ZeroStrap/Backup/*` (.zsbackup zip + manifest, safety backup before restore, per-part rollback, keeps 10 automatic), System page card, `RestoreBackupDialog`. Real restore/restart and Export/Import dialogs not exercised. `.gitignore` got `!/ZeroStrap/Backup/`.
+- **Game profiles:** `ZeroStrap/GameProfiles/*`, `GameProfilesPage`, `AddGameDialog`; flags merged into the version folder's ClientAppSettings.json for that launch (marker `GameProfileApplied.json`, cleaned up next launch), `-macroprofile <id>` for "only these macros". Owner confirmed profiles and backups work.
+
+## Release v3.2.0 (2026-12-01)
+Phases 12–13 plus the icons/Home charts round, released as v3.2.0 the same way as v3.1.0 (PR `zerostrap-expansion` → `main`, `gh release create` with a locally built single-file zip).
+
+## Phase 13 (2026-12-01) — UI redesign + flag import/export
+- **Navigation:** sidebar Home / Fast Flags / Game profiles / Mods / Macros / Appearance / System, Settings at the bottom. `ConfigurePage` removed; `ShellSection.FastFlags` (`FastFlagsSectionPage`: Flags, Collections, Engine settings, Catalog — hosts `FastFlagEditorPage.UseHostedLayout()` and `FastFlagsPage` in `PageMode` Collections/Engine) and `ShellSection.Settings` (`SettingsSectionPage`: Launch, Integrations, Shortcuts, About). Header: search + autosave status only.
+- **Autosave:** `UI/Utility/AutoSaver.cs` + `AutoSavePolicy.cs` (700 ms tick, debounce, flush on close/Ctrl+S, Undo snackbar for flag changes). No Save button, no unsaved-changes prompt.
+- **Home:** `OverviewPage` rewritten (Launch, chips, recent games from Roblox logs via `RecentGamesScanner.ScanSessions` + `HomeLogic`, recent changes with inline "See all").
+- **Flags JSON:** `Utility/FlagJsonFile.cs` (string values, 2-space indent); Import/Export in the flag editor and in game profiles; profiles list user collections (`user:<id>`, `ProfileCollectionIds`).
+- Slashed zeros on the owner's machine come from their system Segoe UI (Font Wizard), not the app; bundling Inter would fix it. Unverified: Home "Play", Undo snackbar on screen. Test packages ZS Test Alpha/Beta still in the real Mods store.
 
 ## Verification
 - 2026-11-01 (11c): 1158/1158. Dev build: `-macrohost` starts and registers; opening Macro Studio made it hand over and exit; closing the window started a new host; with no Roblox it closed itself after 2:00 ("Roblox is not running"). NOT verified: the bootstrapper-started host during a real Roblox session (alongside the watcher), tray menu items, balloon tips.
@@ -68,7 +87,7 @@ Read this first in a new session. Keep it short and factual; update it at each m
 - Test packages `zs-test-alpha` / `zs-test-beta` from earlier UI testing exist in the real store `%LocalAppData%\ZeroStrap\Mods\Packages`; remove via Mods Studio once the owner agrees.
 
 ## Working method
-- Opus designs/reviews; one implementation worker at a time (`savvy-medium` default, `savvy-careful` only for security/migration-critical code). Workers get only the files and spec excerpts they need.
+- `/savvy-flow` 2.0: the Opus Architect designs/reviews; `savvy-opus` implements by default, `savvy-careful` for security/migration-critical code and independent audits. Workers get the files, spec excerpts and context they need.
 - Targeted tests while building; full suite at each commit. One commit per phase.
 
 ## Next session — start here

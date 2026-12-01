@@ -73,6 +73,51 @@
                     </Grid>
                 </MenuItem.Header>
             </MenuItem>
+            <Separator x:Name="MacrosSeparatorTop" Visibility="Collapsed" />
+            <MenuItem x:Name="MacrosHeaderMenuItem" IsEnabled="False" Visibility="Collapsed">
+                <MenuItem.Header>
+                    <TextBlock x:Name="MacrosHeaderTextBlock" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+                </MenuItem.Header>
+            </MenuItem>
+            <MenuItem x:Name="MacrosStopMenuItem" Visibility="Collapsed" Click="MacrosStopMenuItem_Click"
+                      ToolTip="{x:Static resources:Strings.ContextMenu_Macros_StopTooltip}" ToolTipService.ShowOnDisabled="True">
+                <MenuItem.Header>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="24" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <ui:SymbolIcon Grid.Column="0" Symbol="Stop24"/>
+                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Margin="4,0,0,0" Text="{x:Static resources:Strings.ContextMenu_Macros_Stop}" />
+                    </Grid>
+                </MenuItem.Header>
+            </MenuItem>
+            <MenuItem x:Name="MacrosTurnOffMenuItem" Visibility="Collapsed" Click="MacrosTurnOffMenuItem_Click"
+                      ToolTip="{x:Static resources:Strings.ContextMenu_Macros_TurnOffTooltip}">
+                <MenuItem.Header>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="24" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <ui:SymbolIcon Grid.Column="0" Symbol="Power24"/>
+                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Margin="4,0,0,0" Text="{x:Static resources:Strings.ContextMenu_Macros_TurnOff}" />
+                    </Grid>
+                </MenuItem.Header>
+            </MenuItem>
+            <MenuItem x:Name="MacrosStudioMenuItem" Visibility="Collapsed" Click="MacrosStudioMenuItem_Click">
+                <MenuItem.Header>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="24" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <ui:SymbolIcon Grid.Column="0" Symbol="Keyboard24"/>
+                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Margin="4,0,0,0" Text="{x:Static resources:Strings.ContextMenu_Macros_OpenStudio}" />
+                    </Grid>
+                </MenuItem.Header>
+            </MenuItem>
+            <Separator x:Name="MacrosSeparatorBottom" Visibility="Collapsed" />
             <MenuItem Click="CloseRobloxMenuItem_Click">
                 <MenuItem.Header>
                     <Grid>

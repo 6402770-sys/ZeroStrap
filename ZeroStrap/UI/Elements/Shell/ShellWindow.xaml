@@ -14,7 +14,7 @@
                   Title="ZeroStrap"
                   MinWidth="1120"
                   Width="1280"
-                  MinHeight="700"
+                  MinHeight="720"
                   Height="820"
                   Background="{ui:ThemeResource ApplicationBackgroundBrush}"
                   ExtendsContentIntoTitleBar="True"
@@ -33,11 +33,22 @@
         <!-- Theme image/video background: the very back layer. The sidebar keeps its surface; the content area and top bar let it through. -->
         <controls:BackgroundHost x:Name="Backdrop" Grid.Column="0" Grid.ColumnSpan="2" />
 
-        <ui:Snackbar x:Name="SettingsSavedSnackbar"
-                     Title="{x:Static resources:Strings.Menu_SettingsSaved_Title}"
-                     Message="{x:Static resources:Strings.Menu_SettingsSaved_Message}"
-                     Appearance="Success" Icon="CheckmarkCircle32" Timeout="3000"
-                     Margin="200,0,200,20" Grid.ColumnSpan="2" Panel.ZIndex="9" />
+        <ui:Snackbar x:Name="FlagsSavedSnackbar"
+                     Appearance="Success" Icon="CheckmarkCircle32" Timeout="8000"
+                     Margin="200,0,200,20" Grid.ColumnSpan="2" Panel.ZIndex="9">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Fast Flags saved" FontWeight="Medium" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                    <TextBlock Text="Applies next time Roblox starts" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+                <ui:Button Grid.Column="1" Content="Undo" Style="{StaticResource ZeroButtonSecondary}" VerticalAlignment="Center"
+                           Click="FlagsUndo_Click" AutomationProperties.Name="Undo the last Fast Flag changes" />
+            </Grid>
+        </ui:Snackbar>
 
         <ui:Snackbar x:Name="FlagBindingSnackbar"
                      Title="{x:Static resources:Strings.Menu_FastFlagEditor_Shortcuts_SnackbarTitle}"
@@ -56,7 +67,6 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                     <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
                 <!-- Brand (also a drag handle) -->
@@ -70,25 +80,25 @@
                 <!-- Primary navigation -->
                 <StackPanel Grid.Row="1" Margin="14,10,14,0">
                     <RadioButton x:Name="NavOverview" Style="{StaticResource ZeroNavItem}" GroupName="ShellNav"
-                                 IsChecked="True" Checked="Nav_Checked" Tag="Overview">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <ui:SymbolIcon Symbol="Home24" FontSize="19" Margin="0,0,14,0" />
-                            <TextBlock Grid.Column="1" Text="Overview" VerticalAlignment="Center" />
-                            <Border Grid.Column="2" Style="{StaticResource ZeroKbdStyle}">
-                                <TextBlock Text="Home" Style="{StaticResource ZeroKbdTextStyle}" />
-                            </Border>
-                        </Grid>
-                    </RadioButton>
-                    <RadioButton x:Name="NavConfigure" Style="{StaticResource ZeroNavItem}" GroupName="ShellNav"
-                                 Checked="Nav_Checked" Tag="Configure">
+                                 IsChecked="True"
+                                 Checked="Nav_Checked" Tag="Overview">
                         <StackPanel Orientation="Horizontal">
-                            <ui:SymbolIcon Symbol="Options24" FontSize="19" Margin="0,0,14,0" />
-                            <TextBlock Text="Configure" VerticalAlignment="Center" />
+                            <ui:SymbolIcon Symbol="Home24" FontSize="19" Margin="0,0,14,0" />
+                            <TextBlock Text="Home" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="NavFastFlags" Style="{StaticResource ZeroNavItem}" GroupName="ShellNav"
+                                 Checked="Nav_Checked" Tag="FastFlags">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="Flag24" FontSize="19" Margin="0,0,14,0" />
+                            <TextBlock Text="Fast Flags" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="NavGameProfiles" Style="{StaticResource ZeroNavItem}" GroupName="ShellNav"
+                                 Checked="Nav_Checked" Tag="GameProfiles">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="Games24" FontSize="19" Margin="0,0,14,0" />
+                            <TextBlock Text="Game profiles" VerticalAlignment="Center" />
                         </StackPanel>
                     </RadioButton>
                     <RadioButton x:Name="NavModsStudio" Style="{StaticResource ZeroNavItem}" GroupName="ShellNav"
@@ -100,7 +110,7 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <ui:SymbolIcon Symbol="PuzzlePiece24" FontSize="19" Margin="0,0,14,0" />
-                            <TextBlock Grid.Column="1" Text="Mods Studio" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="Mods" VerticalAlignment="Center" />
                             <Border x:Name="NavModsBadge" Grid.Column="2" Visibility="Collapsed" VerticalAlignment="Center" Padding="7,1,7,2"
                                     CornerRadius="{DynamicResource ZeroRadius8}" Background="{DynamicResource ZeroStatusWarningSoftBrush}"
                                     ToolTip="Mods with conflicts you haven't settled">
@@ -112,7 +122,7 @@
                                  Checked="Nav_Checked" Tag="MacroStudio">
                         <StackPanel Orientation="Horizontal">
                             <ui:SymbolIcon Symbol="Record24" FontSize="19" Margin="0,0,14,0" />
-                            <TextBlock Text="Macro Studio" VerticalAlignment="Center" />
+                            <TextBlock Text="Macros" VerticalAlignment="Center" />
                         </StackPanel>
                     </RadioButton>
                     <RadioButton x:Name="NavAppearance" Style="{StaticResource ZeroNavItem}" GroupName="ShellNav"
@@ -131,48 +141,16 @@
                     </RadioButton>
                 </StackPanel>
 
-                <!-- Global interface -->
-                <StackPanel Grid.Row="3" Margin="14,0,14,8">
-                    <Border Style="{StaticResource ZeroDividerStyle}" Margin="12,0,12,16" />
-                    <TextBlock Text="G L O B A L   I N T E R F A C E" Style="{StaticResource ZeroEyebrowStyle}" FontSize="{DynamicResource ZeroFontSize10}" Margin="14,0,0,8" />
-
-                    <Button Style="{StaticResource ZeroFlatButton}" Click="SearchButton_Click" ToolTip="Search commands and sections">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <ui:SymbolIcon Symbol="Search24" FontSize="16" Margin="4,0,14,0" />
-                            <TextBlock Grid.Column="1" Text="Search" VerticalAlignment="Center" />
-                            <TextBlock Grid.Column="2" Text="Ctrl + K" Style="{StaticResource ZeroMetaTextStyle}" FontSize="{DynamicResource ZeroFontSize11}" />
-                        </Grid>
-                    </Button>
-                    <Button Style="{StaticResource ZeroFlatButton}" Command="{Binding SaveSettingsCommand, Mode=OneWay}" ToolTip="Save all pending changes">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <ui:SymbolIcon Symbol="Save24" FontSize="16" Margin="4,0,14,0" />
-                            <TextBlock Grid.Column="1" Text="Save changes" VerticalAlignment="Center" />
-                            <TextBlock Grid.Column="2" Text="Ctrl + S" Style="{StaticResource ZeroMetaTextStyle}" FontSize="{DynamicResource ZeroFontSize11}" />
-                        </Grid>
-                    </Button>
-                    <Button Style="{StaticResource ZeroFlatButton}" Click="AboutButton_Click">
+                <!-- Footer: Settings and version -->
+                <StackPanel Grid.Row="3" Margin="14,0,14,18">
+                    <RadioButton x:Name="NavSettings" Style="{StaticResource ZeroNavItem}" GroupName="ShellNav"
+                                 Checked="Nav_Checked" Tag="Settings">
                         <StackPanel Orientation="Horizontal">
-                            <ui:SymbolIcon Symbol="Info24" FontSize="16" Margin="4,0,14,0" />
-                            <TextBlock Text="About ZeroStrap" VerticalAlignment="Center" />
+                            <ui:SymbolIcon Symbol="Settings24" FontSize="19" Margin="0,0,14,0" />
+                            <TextBlock Text="Settings" VerticalAlignment="Center" />
                         </StackPanel>
-                    </Button>
-                </StackPanel>
-
-                <!-- Footer -->
-                <StackPanel Grid.Row="4" Margin="28,8,20,22">
-                    <Border Style="{StaticResource ZeroDividerStyle}" Margin="-2,0,8,16" />
-                    <TextBlock x:Name="VersionLabel" FontSize="{DynamicResource ZeroFontSize12}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                    <TextBlock Text="Built for a better Roblox experience." Style="{StaticResource ZeroCaptionStyle}" FontSize="{DynamicResource ZeroFontSize11}" Margin="0,3,0,0" />
+                    </RadioButton>
+                    <TextBlock x:Name="VersionLabel" FontSize="{DynamicResource ZeroFontSize12}" Foreground="{DynamicResource TextFillColorTertiaryBrush}" Margin="14,8,0,0" />
                 </StackPanel>
             </Grid>
         </Border>
@@ -194,14 +172,13 @@
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
-            <!-- Top bar: search, status, actions, window controls. Empty space drags the window. -->
+            <!-- Top bar: search, actions, window controls. Empty space drags the window. -->
             <Border Grid.Row="0" Background="Transparent" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}" BorderThickness="0,0,0,1"
                     MouseLeftButtonDown="DragArea_MouseLeftButtonDown">
                 <Grid Margin="28,0,8,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
@@ -267,20 +244,16 @@
                         </Border>
                     </Popup>
 
-                    <!-- Status -->
-                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,0" ToolTip="Network availability">
-                        <Ellipse x:Name="NetworkDot" Style="{StaticResource ZeroStatusDotStyle}" Fill="{DynamicResource ZeroStatusHealthyBrush}" Width="8" Height="8" Margin="0,0,8,0" />
-                        <TextBlock x:Name="NetworkText" Text="Connected" FontSize="{DynamicResource ZeroFontSize13}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
-                    </StackPanel>
-
                     <!-- Actions + window controls -->
-                    <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button Style="{StaticResource ZeroHeaderIconButton}" Command="{Binding SaveSettingsCommand, Mode=OneWay}" ToolTip="Save changes (Ctrl + S)">
-                            <ui:SymbolIcon Symbol="Save24" FontSize="18" />
-                        </Button>
-                        <Button Style="{StaticResource ZeroHeaderIconButton}" Click="SettingsButton_Click" ToolTip="Settings" Margin="4,0,0,0">
-                            <ui:SymbolIcon Symbol="Settings24" FontSize="18" />
-                        </Button>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0" Background="Transparent"
+                                    ToolTip="Changes are saved automatically. Fast Flags apply the next time Roblox starts."
+                                    AutomationProperties.Name="Save status">
+                            <ui:SymbolIcon x:Name="SaveStatusIcon" Symbol="Checkmark24" FontSize="14" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                            <TextBlock x:Name="SaveStatusText" Text="Saved" Margin="5,0,0,0" VerticalAlignment="Center"
+                                       FontSize="{DynamicResource ZeroFontSize12}" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                        </StackPanel>
                         <Border Width="1" Height="18" Margin="12,0,6,0" Background="{DynamicResource DividerStrokeColorDefaultBrush}" />
                         <Button Style="{StaticResource ZeroCaptionButton}" Click="Minimize_Click" ToolTip="Minimize">
                             <ui:SymbolIcon Symbol="Subtract16" FontSize="14" />

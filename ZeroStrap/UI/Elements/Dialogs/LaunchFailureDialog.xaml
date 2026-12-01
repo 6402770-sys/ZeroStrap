@@ -1,0 +1,55 @@
+<base:WpfUiWindow x:Class="ZeroStrap.UI.Elements.Dialogs.LaunchFailureDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        xmlns:base="clr-namespace:ZeroStrap.UI.Elements.Base"
+        xmlns:controls="clr-namespace:ZeroStrap.UI.Elements.Controls"
+        mc:Ignorable="d"
+        Width="560"
+        MinHeight="0"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        Background="{ui:ThemeResource ApplicationBackgroundBrush}"
+        ExtendsContentIntoTitleBar="True"
+        WindowBackdropType="None"
+        WindowStartupLocation="CenterScreen">
+    <Grid Style="{StaticResource ZeroWindowRootStyle}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar Grid.Row="0" Padding="8" x:Name="RootTitleBar" ShowMinimize="False" ShowMaximize="False" CanMaximize="False" KeyboardNavigation.TabNavigation="None" Title="" Icon="{x:Null}">
+            <ui:TitleBar.Header>
+                <ContentPresenter Content="ZeroStrap" ContentTemplate="{StaticResource ZeroTitleBarCaption}" VerticalAlignment="Center" />
+            </ui:TitleBar.Header>
+        </ui:TitleBar>
+
+        <Grid Grid.Row="1" Margin="20,16,20,20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Image Grid.Column="0" Width="32" Height="32" Margin="0,0,16,0" VerticalAlignment="Top" RenderOptions.BitmapScalingMode="HighQuality" Source="pack://application:,,,/Resources/MessageBox/Warning.png" />
+            <StackPanel Grid.Column="1">
+                <TextBlock x:Name="TitleTextBlock" Style="{StaticResource ZeroSectionTitleStyle}" TextWrapping="Wrap" />
+                <TextBlock x:Name="CauseTextBlock" Margin="0,8,0,0" TextWrapping="Wrap" FontSize="14" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                <Border Style="{StaticResource ZeroDividerStyle}" Margin="0,16,0,12" />
+                <TextBlock x:Name="DetailsTextBlock" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                <controls:MarkdownTextBlock x:Name="HelpTextBlock" Margin="0,12,0,0" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+            </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="2" Style="{StaticResource ZeroDialogFooterStyle}">
+            <StackPanel Orientation="Horizontal" FlowDirection="LeftToRight" HorizontalAlignment="Right">
+                <ui:Button x:Name="OpenLogButton" Style="{StaticResource ZeroButtonGhost}" />
+                <ui:Button x:Name="RestoreButton" Margin="8,0,0,0" Style="{StaticResource ZeroButtonGhost}" />
+                <ui:Button x:Name="NoMemoryButton" Margin="8,0,0,0" Style="{StaticResource ZeroButtonPrimary}" />
+                <ui:Button x:Name="CloseButton" MinWidth="100" Margin="8,0,0,0" Style="{StaticResource ZeroButtonGhost}" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</base:WpfUiWindow>

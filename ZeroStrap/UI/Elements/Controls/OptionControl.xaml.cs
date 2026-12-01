@@ -28,6 +28,9 @@ namespace ZeroStrap.UI.Elements.Controls
         public static readonly DependencyProperty DescriptionProperty =
             DependencyProperty.Register(nameof(Description), typeof(string), typeof(OptionControl));
 
+        public static readonly DependencyProperty IconProperty =
+            DependencyProperty.Register(nameof(Icon), typeof(Wpf.Ui.Common.SymbolRegular), typeof(OptionControl), new PropertyMetadata(Wpf.Ui.Common.SymbolRegular.Empty));
+
         public static readonly DependencyProperty HelpLinkProperty =
             DependencyProperty.Register(nameof(HelpLink), typeof(string), typeof(OptionControl));
 
@@ -44,6 +47,13 @@ namespace ZeroStrap.UI.Elements.Controls
         {
             get { return (string)GetValue(DescriptionProperty); }
             set { SetValue(DescriptionProperty, value); }
+        }
+
+        /// <summary>Optional leading icon; Empty hides it.</summary>
+        public Wpf.Ui.Common.SymbolRegular Icon
+        {
+            get { return (Wpf.Ui.Common.SymbolRegular)GetValue(IconProperty); }
+            set { SetValue(IconProperty, value); }
         }
 
         public string HelpLink

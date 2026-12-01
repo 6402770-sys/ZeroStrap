@@ -35,8 +35,10 @@
 
             <!-- ============================== HEADER ============================== -->
             <StackPanel Grid.ColumnSpan="2" motion:Motion.Enter="0">
-                <TextBlock Text="S Y S T E M" Style="{StaticResource ZeroEyebrowStyle}" Margin="0,4,0,8" />
-                <TextBlock Text="Diagnostics and maintenance" FontSize="{DynamicResource ZeroFontSize30}" FontWeight="{DynamicResource ZeroFontWeightHeading}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                <StackPanel Orientation="Horizontal">
+                    <ui:SymbolIcon Symbol="Pulse24" FontSize="26" Margin="0,0,12,0" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                    <TextBlock Text="System" FontSize="{DynamicResource ZeroFontSize30}" FontWeight="{DynamicResource ZeroFontWeightHeading}" Foreground="{DynamicResource TextFillColorPrimaryBrush}"  VerticalAlignment="Center" />
+                </StackPanel>
                 <TextBlock Text="Check the installation, collect logs, back up your configuration and keep ZeroStrap current." FontSize="{DynamicResource ZeroFontSize14}" Margin="0,6,0,0"
                            Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
             </StackPanel>
@@ -68,22 +70,32 @@
 
                     <!-- Backups -->
                     <Border Style="{StaticResource ZeroListRowStyle}" Padding="0,16">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <Border Style="{StaticResource ZeroIconTileStyle}"><ui:SymbolIcon Symbol="Archive24" Style="{StaticResource ZeroIconTileGlyphStyle}" /></Border>
-                            <StackPanel Grid.Column="1" Margin="14,0,16,0" VerticalAlignment="Center">
-                                <TextBlock Text="Backups" Style="{StaticResource RowTitle}" />
-                                <TextBlock x:Name="BackupsDescription" Text="Snapshot of Fast Flags, settings and state." Style="{StaticResource RowDescription}" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                                <ui:Button Content="Back up now" Icon="ArrowExportUp24" Style="{StaticResource ZeroButtonPrimary}" Click="ExportConfig_Click" Margin="0,0,8,0" />
-                                <ui:Button Content="Open folder" Icon="FolderOpen24" Style="{StaticResource ZeroButtonGhost}" Click="OpenBackups_Click" />
-                            </StackPanel>
-                        </Grid>
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Border Style="{StaticResource ZeroIconTileStyle}"><ui:SymbolIcon Symbol="Archive24" Style="{StaticResource ZeroIconTileGlyphStyle}" /></Border>
+                                <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="Backups" Style="{StaticResource RowTitle}" />
+                                    <TextBlock x:Name="BackupsDescription" Text="Everything: settings, flags, collections, themes, mods, macros and game profiles." TextWrapping="Wrap" Style="{StaticResource RowDescription}" />
+                                </StackPanel>
+                                <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                                    <ui:Button x:Name="BackUpNowButton" Content="Back up now" Icon="ArrowExportUp24" Style="{StaticResource ZeroButtonPrimary}" Click="ExportConfig_Click" Margin="0,0,8,0" />
+                                    <ui:Button x:Name="ImportBackupButton" Content="Import" Icon="ArrowImport24" Style="{StaticResource ZeroButtonGhost}" Click="ImportBackup_Click" Margin="0,0,8,0" />
+                                    <ui:Button Content="Open folder" Icon="FolderOpen24" Style="{StaticResource ZeroButtonGhost}" Click="OpenBackups_Click" />
+                                </StackPanel>
+                            </Grid>
+                            <Border Style="{StaticResource ZeroDividerStyle}" Margin="0,14,0,6" />
+                            <TextBlock x:Name="BackupsEmptyText" Text="No backups yet." Style="{StaticResource RowDescription}" Margin="0,6,0,4" />
+                            <StackPanel x:Name="BackupsList" />
+                            <ui:Button x:Name="BackupsShowAllButton" Style="{StaticResource ZeroButtonGhostSmall}" HorizontalAlignment="Left" Margin="0,4,0,0" Visibility="Collapsed" Click="ShowAllBackups_Click" />
+                        </StackPanel>
                     </Border>
 
                     <!-- Updates -->
@@ -146,7 +158,7 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel>
                             <TextBlock Text="Roblox Player" Style="{StaticResource ZeroInfoLabelStyle}" />
-                            <TextBlock x:Name="DiagRoblox" Text="checking..." Style="{StaticResource ZeroMonoTextStyle}" FontSize="{DynamicResource ZeroFontSize11}" Margin="0,4,0,0" Foreground="{DynamicResource TextFillColorTertiaryBrush}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock x:Name="DiagRoblox" Text="checking..." Style="{StaticResource ZeroMonoTextStyle}" FontSize="{DynamicResource ZeroFontSize11}" Margin="0,4,0,0" Foreground="{DynamicResource TextFillColorTertiaryBrush}" TextWrapping="Wrap" />
                         </StackPanel>
                         <Ellipse x:Name="DiagRobloxDot" Grid.Column="1" Style="{StaticResource ZeroStatusDotStyle}" Fill="{DynamicResource ZeroStatusIdleBrush}" />
                     </Grid>
@@ -158,7 +170,7 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel>
                             <TextBlock Text="Roblox Studio" Style="{StaticResource ZeroInfoLabelStyle}" />
-                            <TextBlock x:Name="DiagStudio" Text="checking..." Style="{StaticResource ZeroMonoTextStyle}" FontSize="{DynamicResource ZeroFontSize11}" Margin="0,4,0,0" Foreground="{DynamicResource TextFillColorTertiaryBrush}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock x:Name="DiagStudio" Text="checking..." Style="{StaticResource ZeroMonoTextStyle}" FontSize="{DynamicResource ZeroFontSize11}" Margin="0,4,0,0" Foreground="{DynamicResource TextFillColorTertiaryBrush}" TextWrapping="Wrap" />
                         </StackPanel>
                         <Ellipse x:Name="DiagStudioDot" Grid.Column="1" Style="{StaticResource ZeroStatusDotStyle}" Fill="{DynamicResource ZeroStatusIdleBrush}" />
                     </Grid>
@@ -170,7 +182,7 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel>
                             <TextBlock Text="Configuration" Style="{StaticResource ZeroInfoLabelStyle}" />
-                            <TextBlock x:Name="DiagConfig" Text="checking..." Style="{StaticResource ZeroMonoTextStyle}" FontSize="{DynamicResource ZeroFontSize11}" Margin="0,4,0,0" Foreground="{DynamicResource TextFillColorTertiaryBrush}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock x:Name="DiagConfig" Text="checking..." Style="{StaticResource ZeroMonoTextStyle}" FontSize="{DynamicResource ZeroFontSize11}" Margin="0,4,0,0" Foreground="{DynamicResource TextFillColorTertiaryBrush}" TextWrapping="Wrap" />
                         </StackPanel>
                         <Ellipse x:Name="DiagConfigDot" Grid.Column="1" Style="{StaticResource ZeroStatusDotStyle}" Fill="{DynamicResource ZeroStatusIdleBrush}" />
                     </Grid>
@@ -182,7 +194,7 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel>
                             <TextBlock Text="Disk" Style="{StaticResource ZeroInfoLabelStyle}" />
-                            <TextBlock x:Name="DiagDisk" Text="checking..." Style="{StaticResource ZeroMonoTextStyle}" FontSize="{DynamicResource ZeroFontSize11}" Margin="0,4,0,0" Foreground="{DynamicResource TextFillColorTertiaryBrush}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock x:Name="DiagDisk" Text="checking..." Style="{StaticResource ZeroMetaTextStyle}" FontSize="{DynamicResource ZeroFontSize11}" Margin="0,4,0,0" Foreground="{DynamicResource TextFillColorTertiaryBrush}" TextWrapping="Wrap" />
                         </StackPanel>
                         <Ellipse x:Name="DiagDiskDot" Grid.Column="1" Style="{StaticResource ZeroStatusDotStyle}" Fill="{DynamicResource ZeroStatusIdleBrush}" />
                     </Grid>

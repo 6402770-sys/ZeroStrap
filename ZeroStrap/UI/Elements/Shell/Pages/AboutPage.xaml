@@ -41,11 +41,10 @@
     </Page.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Margin="{DynamicResource ZeroPageMargin}" MaxWidth="1080" HorizontalAlignment="Stretch">
+        <StackPanel Margin="0,0,14,14" MaxWidth="1080" HorizontalAlignment="Stretch">
 
             <!-- ============================== HEADER ============================== -->
             <StackPanel motion:Motion.Enter="0">
-                <TextBlock Text="A B O U T" Style="{StaticResource ZeroEyebrowStyle}" Margin="0,4,0,8" />
                 <StackPanel Orientation="Horizontal">
                     <Border Style="{StaticResource ZeroIconTileStyle}" Width="44" Height="44" CornerRadius="{DynamicResource ZeroRadiusSurface}" Padding="11" Margin="0,0,14,0">
                         <Path Style="{StaticResource ZeroMarkStyle}" />

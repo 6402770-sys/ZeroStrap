@@ -1,0 +1,42 @@
+<Page x:Class="ZeroStrap.UI.Elements.Shell.Pages.FastFlagsSectionPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      xmlns:motion="clr-namespace:ZeroStrap.UI.Utility"
+      xmlns:panels="clr-namespace:ZeroStrap.UI.Elements.Settings.Pages.FastFlagPanels"
+      mc:Ignorable="d"
+      d:DesignHeight="720" d:DesignWidth="1030"
+      Title="Fast Flags">
+
+    <Grid Margin="{DynamicResource ZeroPageMarginFlush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- ============================== HEADER ============================== -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,4,0,0" motion:Motion.Enter="0">
+            <ui:SymbolIcon Symbol="Flag24" FontSize="26" Margin="0,0,12,0" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+            <TextBlock Text="Fast Flags" FontSize="{DynamicResource ZeroFontSize30}" FontWeight="{DynamicResource ZeroFontWeightHeading}" Foreground="{DynamicResource TextFillColorPrimaryBrush}"  VerticalAlignment="Center" />
+        </StackPanel>
+
+        <!-- ============================== TABS ============================== -->
+        <TabControl x:Name="FlagsTabs" Grid.Row="1" Style="{StaticResource ZeroSegmentedTabControlStyle}" Margin="0,22,0,0"
+                    SelectionChanged="FlagsTabs_SelectionChanged" motion:Motion.Enter="1">
+            <TabItem x:Name="TabFlags" Header="Flags">
+                <Frame NavigationUIVisibility="Hidden" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Loaded="FlagsHost_Loaded" />
+            </TabItem>
+            <TabItem x:Name="TabCollections" Header="Collections">
+                <Frame NavigationUIVisibility="Hidden" Loaded="CollectionsHost_Loaded" />
+            </TabItem>
+            <TabItem x:Name="TabEngine" Header="Engine settings">
+                <Frame NavigationUIVisibility="Hidden" Loaded="EngineHost_Loaded" />
+            </TabItem>
+            <TabItem x:Name="TabCatalog" Header="Catalog">
+                <panels:CatalogPanel />
+            </TabItem>
+        </TabControl>
+    </Grid>
+</Page>

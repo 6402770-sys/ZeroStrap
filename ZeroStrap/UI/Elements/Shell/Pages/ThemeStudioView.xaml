@@ -125,7 +125,7 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <ui:Button Content="+ New theme" HorizontalAlignment="Stretch" Style="{StaticResource ZeroButtonSecondary}" Click="NewTheme_Click" />
-                        <ui:Button Grid.Column="2" Content="Import…" HorizontalAlignment="Stretch" Style="{StaticResource ZeroButtonGhost}" Click="Import_Click" />
+                        <ui:Button Grid.Column="2" Content="Import" HorizontalAlignment="Stretch" Style="{StaticResource ZeroButtonGhost}" Click="Import_Click" />
                     </Grid>
 
                     <Border Style="{StaticResource ZeroDividerStyle}" Margin="0,16,0,14" />
@@ -176,7 +176,7 @@
                                 <ContextMenu x:Name="MoreMenu" Placement="Bottom" MinWidth="176">
                                     <MenuItem x:Name="MenuRename" Header="Rename" Click="Rename_Click" />
                                     <MenuItem x:Name="MenuDuplicate" Header="Duplicate" Click="Duplicate_Click" />
-                                    <MenuItem x:Name="MenuExport" Header="Export…" Click="Export_Click" />
+                                    <MenuItem x:Name="MenuExport" Header="Export" Click="Export_Click" />
                                     <MenuItem x:Name="MenuRestore" Header="Restore defaults" Click="Restore_Click" />
                                     <Separator x:Name="MenuSeparator" />
                                     <MenuItem x:Name="MenuDelete" Header="Delete" Click="Delete_Click" />
@@ -423,7 +423,7 @@
                                                    Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
                                         <TextBlock x:Name="BackgroundFileCaption" Text="" Style="{StaticResource ZeroCaptionStyle}" Margin="0,3,0,0" />
                                     </StackPanel>
-                                    <ui:Button x:Name="ChooseFileButton" Grid.Column="1" Content="Choose file…" Style="{StaticResource ZeroButtonSecondary}"
+                                    <ui:Button x:Name="ChooseFileButton" Grid.Column="1" Content="Choose file" Style="{StaticResource ZeroButtonSecondary}"
                                                VerticalAlignment="Center" Click="ChooseFile_Click" AutomationProperties.Name="Choose background file" />
                                 </Grid>
 
@@ -536,30 +536,34 @@
 
                         <Grid Margin="0,14">
                             <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <StackPanel Margin="58,0,16,0" VerticalAlignment="Center">
+                            <Border Style="{StaticResource ZeroIconTileStyle}"><ui:SymbolIcon Symbol="Desktop24" Style="{StaticResource ZeroIconTileGlyphStyle}" /></Border>
+                            <StackPanel Grid.Column="1" Margin="14,0,16,0" VerticalAlignment="Center">
                                 <TextBlock Text="Follow Windows animation setting" FontSize="{DynamicResource ZeroFontSize14}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
                                 <TextBlock Text="Keeps animations off while Windows animation effects are off."
                                            Style="{StaticResource ZeroCaptionStyle}" TextWrapping="Wrap" Margin="0,3,0,0" />
                             </StackPanel>
-                            <ui:ToggleSwitch x:Name="FollowWindowsToggle" Grid.Column="1" Style="{StaticResource ZeroToggle}" Click="FollowWindowsToggle_Click"
+                            <ui:ToggleSwitch x:Name="FollowWindowsToggle" Grid.Column="2" Style="{StaticResource ZeroToggle}" Click="FollowWindowsToggle_Click"
                                              AutomationProperties.Name="Follow Windows animation setting" />
                         </Grid>
                         <Border Style="{StaticResource ZeroDividerStyle}" />
 
                         <Grid Margin="0,14">
                             <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <StackPanel Margin="58,0,16,0" VerticalAlignment="Center">
+                            <Border Style="{StaticResource ZeroIconTileStyle}"><ui:SymbolIcon Symbol="Gauge24" Style="{StaticResource ZeroIconTileGlyphStyle}" /></Border>
+                            <StackPanel Grid.Column="1" Margin="14,0,16,0" VerticalAlignment="Center">
                                 <TextBlock Text="Transition intensity" FontSize="{DynamicResource ZeroFontSize14}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
                                 <TextBlock Text="Subtle travels less and finishes sooner. Needs animations on."
                                            Style="{StaticResource ZeroCaptionStyle}" TextWrapping="Wrap" Margin="0,3,0,0" />
                             </StackPanel>
-                            <ListBox x:Name="IntensityList" Grid.Column="1" Style="{StaticResource ZeroSegmentedList}" VerticalAlignment="Center"
+                            <ListBox x:Name="IntensityList" Grid.Column="2" Style="{StaticResource ZeroSegmentedList}" VerticalAlignment="Center"
                                      SelectionChanged="Intensity_SelectionChanged" AutomationProperties.Name="Transition intensity">
                                 <ListBoxItem Content="Subtle" Tag="Subtle" />
                                 <ListBoxItem Content="Standard" Tag="Standard" />

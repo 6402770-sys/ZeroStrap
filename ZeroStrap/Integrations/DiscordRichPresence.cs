@@ -6,7 +6,14 @@ namespace ZeroStrap.Integrations
 {
     public class DiscordRichPresence : IDisposable
     {
-        private readonly DiscordRpcClient _rpcClient = new("1005469189907173486");
+        // ZeroStrap's own Discord application (shows as "Playing ZeroStrap").
+        private const string ApplicationId = "1577386842607718420";
+
+        // Discord accepts an https image URL in place of an uploaded art asset key, so the logo
+        // doesn't depend on assets uploaded to the Discord developer portal.
+        private const string LogoAssetKey = "https://raw.githubusercontent.com/6402770-sys/ZeroStrap/main/ZeroStrap/Resources/IconZeroStrap.png";
+
+        private readonly DiscordRpcClient _rpcClient = new(ApplicationId);
         private readonly ActivityWatcher _activityWatcher;
         private readonly Queue<Message> _messageQueue = new();
 
@@ -336,10 +343,10 @@ namespace ZeroStrap.Integrations
                 return true;
             }
 
-            string icon = "roblox";
-            string smallImageText = "Roblox";
-            string smallImage = "roblox";
-            
+            string icon = LogoAssetKey;
+            string smallImageText = $"{App.ProjectName} v{App.Version}";
+            string smallImage = LogoAssetKey;
+
 
             var activity = _activityWatcher.Data;
             long placeId = activity.PlaceId;

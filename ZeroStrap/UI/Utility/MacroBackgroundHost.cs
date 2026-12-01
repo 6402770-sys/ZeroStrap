@@ -29,27 +29,58 @@ namespace ZeroStrap.UI.Utility
         private static MacroHostLock? _lock;
         private static int _exiting;
 
-        /// <summary>True when at least one macro is enabled and has a shortcut (otherwise a background host has nothing to do).</summary>
-        public static bool HasActiveShortcuts()
+        // Talks to the watcher's notification-area menu (status out, "stop playing" / "turn off" in). Null if it could not be created.
+        private static MacroHostIpcServer? _ipc;
+        private static int _armed;
+        private static bool _watcherTrayPresent;
+        private static bool _balloonForcesIcon;
+        private static DispatcherTimer? _balloonTimer;
+
+        /// <summary>How long a hidden icon stays visible for a balloon tip that is never reported closed.</summary>
+        private static readonly TimeSpan BalloonIconTimeout = TimeSpan.FromSeconds(4);
+
+        // Set for a game profile launch in "only these macros" mode; null is the usual rule.
+        private static IReadOnlyCollection<string>? _onlyIds;
+
+        /// <summary>True when at least one macro is armed (otherwise a background host has nothing to do).</summary>
+        public static bool HasActiveShortcuts(IReadOnlyCollection<string>? onlyIds = null) => CountArmed(onlyIds) > 0;
+
+        /// <summary>
+        /// How many macros are armed: enabled with a shortcut, or with <paramref name="onlyIds"/> (a game profile's macros) those
+        /// that have a shortcut, whether or not they are enabled.
+        /// </summary>
+        public static int CountArmed(IReadOnlyCollection<string>? onlyIds = null)
         {
             try
             {
-                return new MacroStore(Paths.Macros).LoadAll().Any(m => m.Enabled && !string.IsNullOrWhiteSpace(m.Hotkey));
+                return GameProfiles.MacroArming.Count(new MacroStore(Paths.Macros).LoadAll(), onlyIds);
             }
             catch (Exception ex)
             {
                 App.Logger.WriteException(LOG_IDENT, ex);
-                return false;
+                return 0;
             }
         }
 
-        /// <summary>Starts the background host process when there is something for it to do. Never throws.</summary>
-        public static void StartProcess()
+        /// <summary>
+        /// Starts the background host process when there is something for it to do. With a profile (macro mode "only") the host
+        /// is started as <c>-macrohost -macroprofile &lt;id&gt;</c> and arms just that profile's macros. Never throws.
+        /// </summary>
+        public static void StartProcess(GameProfiles.GameProfile? onlyProfile = null)
         {
             try
             {
-                if (!HasActiveShortcuts())
+                var onlyIds = GameProfiles.MacroArming.OnlyIdsFor(onlyProfile);
+
+                if (!HasActiveShortcuts(onlyIds))
                     return;
+
+                if (onlyIds is not null && GameProfiles.GameProfile.IsValidId(onlyProfile!.Id))
+                {
+                    App.Logger.WriteLine(LOG_IDENT, $"Starting the background macro host for game profile '{onlyProfile.Name}'");
+                    Process.Start(Paths.Process, $"-macrohost -macroprofile {onlyProfile.Id}");
+                    return;
+                }
 
                 App.Logger.WriteLine(LOG_IDENT, "Starting the background macro host");
                 Process.Start(Paths.Process, "-macrohost");
@@ -63,9 +94,12 @@ namespace ZeroStrap.UI.Utility
         /// <summary>Entry point of the <c>-macrohost</c> process, on the UI thread. Returns at once; the process ends through <see cref="Exit"/>.</summary>
         public static void Run()
         {
-            if (!HasActiveShortcuts())
+            _onlyIds = ResolveProfileMacros();
+            _armed = CountArmed(_onlyIds);
+
+            if (_armed == 0)
             {
-                App.Logger.WriteLine(LOG_IDENT, "No enabled macro has a shortcut, closing");
+                App.Logger.WriteLine(LOG_IDENT, _onlyIds is null ? "No enabled macro has a shortcut, closing" : "None of the game profile's macros has a shortcut, closing");
                 App.Terminate();
                 return;
             }
@@ -84,12 +118,23 @@ namespace ZeroStrap.UI.Utility
             EventWaitHandle releaseRequest = MacroHostLock.OpenReleaseRequest();
             releaseRequest.Reset(); // a request left over from before we owned the lock is not meant for us
 
+            try
+            {
+                _ipc = new MacroHostIpcServer();
+            }
+            catch (Exception ex)
+            {
+                // The macros work without it; only the watcher menu loses its Macros section.
+                App.Logger.WriteException(LOG_IDENT, ex);
+            }
+
             var dispatcher = Dispatcher.CurrentDispatcher;
             MacroRuntime runtime;
 
             try
             {
                 runtime = MacroRuntime.Instance;
+                runtime.ArmOnlyIds = _onlyIds;
                 runtime.ReloadHotkeys();
                 MacroOverlayHost.EnsureStarted(runtime);
             }
@@ -102,27 +147,91 @@ namespace ZeroStrap.UI.Utility
 
             ShowTrayIcon(runtime);
 
-            var watch = new Thread(() => Watch(releaseRequest, dispatcher)) { IsBackground = true, Name = "ZeroStrap macro host watch" };
+            runtime.StateChanged += _ => PublishStatus(runtime);
+            PublishStatus(runtime);
+
+            var watch = new Thread(() => Watch(releaseRequest, runtime, dispatcher)) { IsBackground = true, Name = "ZeroStrap macro host watch" };
             watch.Start();
 
             App.Logger.WriteLine(LOG_IDENT, "Macros are running in the background");
         }
 
-        // Waits for a hand-over request and checks every couple of seconds whether Roblox is still around.
-        private static void Watch(EventWaitHandle releaseRequest, Dispatcher dispatcher)
+        // -macroprofile <id>: the ids of that game profile's macros when it asks for "only these macros"; otherwise (no flag, an
+        // unknown or damaged profile, or mode "usual") null, the usual rule. Never throws.
+        private static IReadOnlyCollection<string>? ResolveProfileMacros()
+        {
+            try
+            {
+                var flag = App.LaunchSettings.MacroProfileFlag;
+
+                if (!flag.Active)
+                    return null;
+
+                var profile = GameProfiles.GameProfileStore.Default().Find(flag.Data);
+
+                if (profile is null)
+                {
+                    App.Logger.WriteLine(LOG_IDENT, "The game profile for this host was not found, arming the usual macros");
+                    return null;
+                }
+
+                var ids = GameProfiles.MacroArming.OnlyIdsFor(profile);
+
+                App.Logger.WriteLine(LOG_IDENT, ids is null
+                    ? $"Game profile '{profile.Name}' uses the usual macros"
+                    : $"Game profile '{profile.Name}': arming only its {ids.Count} macro(s)");
+
+                return ids;
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteException(LOG_IDENT, ex);
+                return null;
+            }
+        }
+
+        // Waits for a hand-over request or a command from the watcher menu and, every couple of seconds, publishes the status,
+        // keeps the icon in step with the watcher's and checks whether Roblox is still around.
+        private static void Watch(EventWaitHandle releaseRequest, MacroRuntime runtime, Dispatcher dispatcher)
         {
             var clock = Stopwatch.StartNew();
             var lifetime = new MacroHostLifetime(clock.Elapsed);
+
+            // Index 0 is the hand-over request; the commands exist only while the status channel does.
+            WaitHandle[] handles = _ipc is { } ipc
+                ? new WaitHandle[] { releaseRequest, ipc.StopPlaying, ipc.TurnOff }
+                : new WaitHandle[] { releaseRequest };
 
             try
             {
                 while (Volatile.Read(ref _exiting) == 0)
                 {
-                    if (releaseRequest.WaitOne(PollInterval))
+                    int signalled = WaitHandle.WaitAny(handles, PollInterval);
+
+                    if (signalled == 0)
                     {
                         dispatcher.BeginInvoke(new Action(() => Exit("the settings window took over the macros")));
                         return;
                     }
+
+                    if (signalled == 1)
+                    {
+                        App.Logger.WriteLine(LOG_IDENT, "Stopping the playing macros (asked from the ZeroStrap menu)");
+                        Task.Run(() => runtime.Stop());
+                        PublishStatus(runtime);
+                        continue;
+                    }
+
+                    if (signalled == 2)
+                    {
+                        dispatcher.BeginInvoke(new Action(() => Exit("turned off from the ZeroStrap menu")));
+                        return;
+                    }
+
+                    PublishStatus(runtime);
+
+                    bool watcherPresent = MacroHostIpc.IsWatcherTrayPresent();
+                    dispatcher.BeginInvoke(new Action(() => SetWatcherTrayPresent(watcherPresent)));
 
                     if (lifetime.ShouldExit(IsRobloxRunning(), clock.Elapsed))
                     {
@@ -130,6 +239,11 @@ namespace ZeroStrap.UI.Utility
                         return;
                     }
                 }
+            }
+            catch (Exception ex) when (Volatile.Read(ref _exiting) != 0)
+            {
+                // Exit already disposed the handles this loop was waiting on.
+                _ = ex;
             }
             catch (Exception ex)
             {
@@ -139,6 +253,17 @@ namespace ZeroStrap.UI.Utility
             finally
             {
                 releaseRequest.Dispose();
+            }
+        }
+
+        private static void PublishStatus(MacroRuntime runtime)
+        {
+            try
+            {
+                _ipc?.Publish(new MacroHostStatus(_armed, runtime.RunningCount));
+            }
+            catch
+            {
             }
         }
 
@@ -166,19 +291,93 @@ namespace ZeroStrap.UI.Utility
             var off = menu.Items.Add("Turn off macros until next launch", null, (_, _) => Exit("turned off from the notification area"));
             off.ToolTipText = "Stops everything and closes the background macros: no shortcut works until you open ZeroStrap or launch Roblox again.";
 
+            // While the watcher shows its own icon (it has a Macros section) this one stays hidden: one icon while playing.
+            _watcherTrayPresent = MacroHostIpc.IsWatcherTrayPresent();
+
             _tray = new System.Windows.Forms.NotifyIcon
             {
                 Icon = Properties.Resources.IconZeroStrap,
                 Text = "ZeroStrap macros: shortcuts active",
                 ContextMenuStrip = menu,
-                Visible = true
+                Visible = !_watcherTrayPresent
             };
 
+            _tray.BalloonTipClosed += (_, _) => EndBalloonVisibility();
+            _tray.BalloonTipClicked += (_, _) => EndBalloonVisibility();
+
             // The only way to hear about a refused start (8 already running), a blocked key or the emergency stop without a window.
-            runtime.Warning += message =>
+            // With the icon hidden it is shown just for the balloon.
+            var dispatcher = Dispatcher.CurrentDispatcher;
+            runtime.Warning += message => dispatcher.BeginInvoke(new Action(() => ShowBalloon(message)));
+        }
+
+        // Runs on the dispatcher thread.
+        private static void SetWatcherTrayPresent(bool present)
+        {
+            if (Volatile.Read(ref _exiting) != 0 || _tray is null)
+                return;
+
+            _watcherTrayPresent = present;
+
+            if (!present)
+                _balloonForcesIcon = false;
+
+            try
             {
-                try { _tray?.ShowBalloonTip(3000, "ZeroStrap macros", message, System.Windows.Forms.ToolTipIcon.Info); } catch { }
-            };
+                if (!(present && _balloonForcesIcon))
+                    _tray.Visible = !present;
+            }
+            catch
+            {
+            }
+        }
+
+        // Runs on the dispatcher thread.
+        private static void ShowBalloon(string message)
+        {
+            if (Volatile.Read(ref _exiting) != 0 || _tray is null)
+                return;
+
+            try
+            {
+                if (!_tray.Visible)
+                {
+                    _tray.Visible = true;
+                    _balloonForcesIcon = true;
+
+                    _balloonTimer ??= new DispatcherTimer { Interval = BalloonIconTimeout };
+                    _balloonTimer.Tick -= BalloonTimer_Tick;
+                    _balloonTimer.Tick += BalloonTimer_Tick;
+                    _balloonTimer.Stop();
+                    _balloonTimer.Start();
+                }
+
+                _tray.ShowBalloonTip(3000, "ZeroStrap macros", message, System.Windows.Forms.ToolTipIcon.Info);
+            }
+            catch
+            {
+            }
+        }
+
+        private static void BalloonTimer_Tick(object? sender, EventArgs e) => EndBalloonVisibility();
+
+        // The balloon is gone: hide the icon again if the watcher's icon is the one to show.
+        private static void EndBalloonVisibility()
+        {
+            _balloonTimer?.Stop();
+            _balloonForcesIcon = false;
+
+            if (Volatile.Read(ref _exiting) != 0 || _tray is null)
+                return;
+
+            try
+            {
+                if (_watcherTrayPresent)
+                    _tray.Visible = false;
+            }
+            catch
+            {
+            }
         }
 
         private static void OpenSettings()
@@ -203,6 +402,8 @@ namespace ZeroStrap.UI.Utility
 
             try { MacroOverlayHost.Shutdown(); } catch { }
             try { MacroRuntime.TryDispose(); } catch { }
+            try { _balloonTimer?.Stop(); } catch { }
+            try { _ipc?.Dispose(); } catch { }
 
             try
             {

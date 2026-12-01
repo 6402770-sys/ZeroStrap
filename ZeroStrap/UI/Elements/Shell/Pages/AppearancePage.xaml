@@ -4,6 +4,7 @@
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
       xmlns:local="clr-namespace:ZeroStrap.UI.Elements.Shell.Pages"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
       xmlns:motion="clr-namespace:ZeroStrap.UI.Utility"
       mc:Ignorable="d"
       d:DesignHeight="720" d:DesignWidth="1030"
@@ -17,8 +18,10 @@
 
         <!-- ============================== HEADER ============================== -->
         <StackPanel Grid.Row="0" motion:Motion.Enter="0">
-            <TextBlock Text="A P P E A R A N C E" Style="{StaticResource ZeroEyebrowStyle}" Margin="0,4,0,8" />
-            <TextBlock Text="Make it yours" FontSize="{DynamicResource ZeroFontSize30}" FontWeight="{DynamicResource ZeroFontWeightHeading}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+            <StackPanel Orientation="Horizontal">
+                <ui:SymbolIcon Symbol="Color24" FontSize="26" Margin="0,0,12,0" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                <TextBlock Text="Appearance" FontSize="{DynamicResource ZeroFontSize30}" FontWeight="{DynamicResource ZeroFontWeightHeading}" Foreground="{DynamicResource TextFillColorPrimaryBrush}"  VerticalAlignment="Center" />
+            </StackPanel>
             <TextBlock Text="Interface themes, motion, and the window Roblox launches with." FontSize="{DynamicResource ZeroFontSize14}" Margin="0,6,0,0"
                        Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
         </StackPanel>

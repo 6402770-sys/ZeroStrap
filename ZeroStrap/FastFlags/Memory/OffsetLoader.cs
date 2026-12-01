@@ -37,9 +37,17 @@
 
         public static string CachePath => Path.Combine(Paths.Base, "FFlags", "offsets_cache.json");
 
-        public async Task<Dictionary<string, FlagOffset>?> LoadAsync()
+        /// <param name="expectedBuildVersion">
+        /// The Roblox build the offsets will be applied to. When set, any source
+        /// whose dump doesn't declare that exact build (including dumps that
+        /// declare no build at all) is skipped: RVAs from another build point at
+        /// unrelated bytes, and writing there crashes Roblox on startup.
+        /// </param>
+        public async Task<Dictionary<string, FlagOffset>?> LoadAsync(string? expectedBuildVersion = null)
         {
             const string LOG = "OffsetLoader::LoadAsync";
+
+            bool requireBuild = !string.IsNullOrEmpty(expectedBuildVersion);
 
             foreach (var url in Sources)
             {
@@ -49,6 +57,13 @@
                     if (body is null || body.Length < 1024)
                         continue;
 
+                    string build = ExtractClientVersion(body);
+                    if (requireBuild && !BuildVersionsMatch(expectedBuildVersion!, build))
+                    {
+                        App.Logger.WriteLine(LOG, $"{url}: targets build '{(build == "" ? "?" : build)}', need '{expectedBuildVersion}' — skipping");
+                        continue;
+                    }
+
                     var parsed = Parse(body);
                     if (parsed.Count < MinValidFlags)
                     {
@@ -57,7 +72,7 @@
                     }
 
                     SourceId = url;
-                    SourceBuildVersion = ExtractClientVersion(body);
+                    SourceBuildVersion = build;
                     WriteCache(parsed);
                     App.Logger.WriteLine(LOG, $"loaded {parsed.Count} flags from {url} (build {SourceBuildVersion ?? "?"})");
                     return parsed;
@@ -69,6 +84,11 @@
             }
 
             var cached = LoadCache();
+            if (cached is not null && requireBuild && !BuildVersionsMatch(expectedBuildVersion!, SourceBuildVersion ?? ""))
+            {
+                App.Logger.WriteLine(LOG, $"disk cache targets build '{SourceBuildVersion ?? "?"}', need '{expectedBuildVersion}' — skipping");
+                cached = null;
+            }
             if (cached is not null)
             {
                 App.Logger.WriteLine(LOG, $"loaded {cached.Count} flags from disk cache");
@@ -77,6 +97,11 @@
             }
 
             var baseline = LoadBaseline();
+            if (baseline is not null && requireBuild && !BuildVersionsMatch(expectedBuildVersion!, SourceBuildVersion ?? ""))
+            {
+                App.Logger.WriteLine(LOG, $"bundled baseline targets build '{SourceBuildVersion ?? "?"}', need '{expectedBuildVersion}' — skipping");
+                baseline = null;
+            }
             if (baseline is not null)
             {
                 App.Logger.WriteLine(LOG, $"loaded {baseline.Count} flags from bundled baseline");
@@ -158,6 +183,19 @@
                 map[name] = new FlagOffset(name, rva, InferType(name));
             }
             return map;
+        }
+
+        // ZeroStrap may track the version as a bare GUID ("9ac8595712b447a7"),
+        // the hpp dumps use the full form ("version-9ac8595712b447a7").
+        // Normalize both sides to the GUID tail for comparison.
+        internal static bool BuildVersionsMatch(string expected, string actual)
+        {
+            if (string.IsNullOrEmpty(expected) || string.IsNullOrEmpty(actual))
+                return false;
+
+            static string Norm(string v) =>
+                v.StartsWith("version-", StringComparison.OrdinalIgnoreCase) ? v.Substring(8) : v;
+            return string.Equals(Norm(expected), Norm(actual), StringComparison.OrdinalIgnoreCase);
         }
 
         private static string ExtractClientVersion(string body)

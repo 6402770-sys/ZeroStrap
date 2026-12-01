@@ -293,6 +293,9 @@ namespace ZeroStrap.UI.Theming
                 {
                     page.SetResourceReference(System.Windows.Controls.Page.FontFamilyProperty, ThemeTokens.FamilyKey);
                     page.SetResourceReference(System.Windows.Documents.TextElement.FontWeightProperty, ThemeTokens.BodyWeightKey);
+                    // plain 0 in numbers and dates, whatever font the theme picked
+                    System.Windows.Documents.Typography.SetSlashedZero(page, false);
+                    System.Windows.Documents.Typography.SetContextualAlternates(page, false);
                 }
             }));
         }

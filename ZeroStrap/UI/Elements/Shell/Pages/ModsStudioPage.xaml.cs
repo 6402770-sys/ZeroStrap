@@ -61,6 +61,9 @@ namespace ZeroStrap.UI.Elements.Shell.Pages
 
         public override string ToString() => Name;
 
+        /// <summary>The toggle already says On/Off; the chip only appears for a conflict.</summary>
+        public Visibility StatusChipVisibility => Status == nameof(ModStatus.Conflict) ? Visibility.Visible : Visibility.Collapsed;
+
         public Visibility ThumbVisibility => Thumb is null ? Visibility.Collapsed : Visibility.Visible;
         public Visibility GlyphVisibility => Thumb is null ? Visibility.Visible : Visibility.Collapsed;
 

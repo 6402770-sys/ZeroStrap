@@ -1,0 +1,62 @@
+<Page x:Class="ZeroStrap.UI.Elements.Shell.Pages.SettingsSectionPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      xmlns:motion="clr-namespace:ZeroStrap.UI.Utility"
+      mc:Ignorable="d"
+      d:DesignHeight="720" d:DesignWidth="1030"
+      Title="Settings">
+
+    <Grid Margin="{DynamicResource ZeroPageMarginFlush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- ============================== HEADER ============================== -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,4,0,0" motion:Motion.Enter="0">
+            <ui:SymbolIcon Symbol="Settings24" FontSize="26" Margin="0,0,12,0" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+            <TextBlock Text="Settings" FontSize="{DynamicResource ZeroFontSize30}" FontWeight="{DynamicResource ZeroFontWeightHeading}" Foreground="{DynamicResource TextFillColorPrimaryBrush}"  VerticalAlignment="Center" />
+        </StackPanel>
+
+        <Grid Grid.Row="1" Margin="0,22,0,0" motion:Motion.Enter="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="168" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- ============================== ITEM LIST ============================== -->
+            <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                <RadioButton x:Name="ItemLaunch" Style="{StaticResource ZeroNavItem}" GroupName="SettingsItems" Checked="Item_Checked" Tag="Launch">
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon Symbol="Rocket24" FontSize="18" Margin="0,0,10,0" />
+                        <TextBlock Text="Launch" VerticalAlignment="Center" />
+                    </StackPanel>
+                </RadioButton>
+                <RadioButton x:Name="ItemIntegrations" Style="{StaticResource ZeroNavItem}" GroupName="SettingsItems" Checked="Item_Checked" Tag="Integrations">
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon Symbol="PlugConnected24" FontSize="18" Margin="0,0,10,0" />
+                        <TextBlock Text="Integrations" VerticalAlignment="Center" />
+                    </StackPanel>
+                </RadioButton>
+                <RadioButton x:Name="ItemShortcuts" Style="{StaticResource ZeroNavItem}" GroupName="SettingsItems" Checked="Item_Checked" Tag="Shortcuts">
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon Symbol="Keyboard24" FontSize="18" Margin="0,0,10,0" />
+                        <TextBlock Text="Shortcuts" VerticalAlignment="Center" />
+                    </StackPanel>
+                </RadioButton>
+                <RadioButton x:Name="ItemAbout" Style="{StaticResource ZeroNavItem}" GroupName="SettingsItems" Checked="Item_Checked" Tag="About">
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon Symbol="Info24" FontSize="18" Margin="0,0,10,0" />
+                        <TextBlock Text="About" VerticalAlignment="Center" />
+                    </StackPanel>
+                </RadioButton>
+            </StackPanel>
+
+            <!-- ============================== CONTENT ============================== -->
+            <Frame x:Name="ItemHost" Grid.Column="1" NavigationUIVisibility="Hidden" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+        </Grid>
+    </Grid>
+</Page>
