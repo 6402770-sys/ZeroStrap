@@ -39,6 +39,9 @@ Read this first in a new session. Keep it short and factual; update it at each m
 - **Backups:** `ZeroStrap/Backup/*` (.zsbackup zip + manifest, safety backup before restore, per-part rollback, keeps 10 automatic), System page card, `RestoreBackupDialog`. Real restore/restart and Export/Import dialogs not exercised. `.gitignore` got `!/ZeroStrap/Backup/`.
 - **Game profiles:** `ZeroStrap/GameProfiles/*`, `GameProfilesPage`, `AddGameDialog`; flags merged into the version folder's ClientAppSettings.json for that launch (marker `GameProfileApplied.json`, cleaned up next launch), `-macroprofile <id>` for "only these macros". Owner confirmed profiles and backups work.
 
+## Release v3.2.0 (2026-12-01)
+Phases 12–13 plus the icons/Home charts round, released as v3.2.0 the same way as v3.1.0 (PR `zerostrap-expansion` → `main`, `gh release create` with a locally built single-file zip).
+
 ## Phase 13 (2026-12-01) — UI redesign + flag import/export
 - **Navigation:** sidebar Home / Fast Flags / Game profiles / Mods / Macros / Appearance / System, Settings at the bottom. `ConfigurePage` removed; `ShellSection.FastFlags` (`FastFlagsSectionPage`: Flags, Collections, Engine settings, Catalog — hosts `FastFlagEditorPage.UseHostedLayout()` and `FastFlagsPage` in `PageMode` Collections/Engine) and `ShellSection.Settings` (`SettingsSectionPage`: Launch, Integrations, Shortcuts, About). Header: search + autosave status only.
 - **Autosave:** `UI/Utility/AutoSaver.cs` + `AutoSavePolicy.cs` (700 ms tick, debounce, flush on close/Ctrl+S, Undo snackbar for flag changes). No Save button, no unsaved-changes prompt.
