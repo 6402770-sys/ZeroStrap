@@ -4,6 +4,8 @@
     // OffsetLoader (base + RVA), and writes the user's enabled flag values
     // directly into process memory. Mirrors how Roblox FFlag Manager asserts
     // runtime flags beyond what ClientAppSettings.json can set at boot.
+    internal enum MemoryInjectionOutcome { NotStarted, Running, Refused, Written }
+
     internal sealed class MemoryFlagInjector
     {
         private const string LOG = "MemoryFlagInjector";
@@ -33,6 +35,7 @@
             if (_flags.Count == 0)
                 return;
 
+            SetOutcome(MemoryInjectionOutcome.Running);
             new Thread(() => Run(watchdog))
             {
                 IsBackground = true,
@@ -41,6 +44,17 @@
         }
 
         public void Stop() => _cts.Cancel();
+
+        private int _outcome = (int)MemoryInjectionOutcome.NotStarted;
+        private int _writtenCount;
+
+        /// <summary>Thread-safe progress of the first injection pass.</summary>
+        public MemoryInjectionOutcome Outcome => (MemoryInjectionOutcome)Volatile.Read(ref _outcome);
+
+        /// <summary>Flags written by the first pass (meaningful once Outcome is Written).</summary>
+        public int WrittenCount => Volatile.Read(ref _writtenCount);
+
+        private void SetOutcome(MemoryInjectionOutcome o) => Volatile.Write(ref _outcome, (int)o);
 
         private void Run(bool watchdog)
         {
@@ -51,10 +65,11 @@
                     return;
 
                 var loader = new OffsetLoader();
-                var offsets = loader.LoadAsync().GetAwaiter().GetResult();
+                var offsets = loader.LoadAsync(_expectedBuildVersion).GetAwaiter().GetResult();
                 if (offsets is null)
                 {
                     App.Logger.WriteLine(LOG, "no offsets available — skipping memory inject");
+                    SetOutcome(MemoryInjectionOutcome.Refused);
                     return;
                 }
 
@@ -64,12 +79,14 @@
                 // write lands on random addresses — most hit .rdata and get
                 // rejected (STATUS_SECTION_PROTECTION), the rest silently
                 // corrupt unrelated data. Refuse to write when builds differ.
+                // A dump that declares no build is treated as a mismatch: an
+                // unversioned dump for a newer build crashed Roblox at launch.
                 if (!string.IsNullOrEmpty(_expectedBuildVersion)
-                    && !string.IsNullOrEmpty(loader.SourceBuildVersion)
-                    && !BuildVersionsMatch(_expectedBuildVersion, loader.SourceBuildVersion))
+                    && !OffsetLoader.BuildVersionsMatch(_expectedBuildVersion, loader.SourceBuildVersion ?? ""))
                 {
                     App.Logger.WriteLine(LOG,
-                        $"build mismatch: offsets target '{loader.SourceBuildVersion}' but Roblox is '{_expectedBuildVersion}' — refusing to write (would corrupt memory)");
+                        $"build mismatch: offsets target '{(string.IsNullOrEmpty(loader.SourceBuildVersion) ? "?" : loader.SourceBuildVersion)}' but Roblox is '{_expectedBuildVersion}' — refusing to write (would corrupt memory)");
+                    SetOutcome(MemoryInjectionOutcome.Refused);
                     return;
                 }
 
@@ -87,6 +104,9 @@
                     else
                         fail++;
                 }
+                Volatile.Write(ref _writtenCount, ok);
+                if (ok > 0)
+                    SetOutcome(MemoryInjectionOutcome.Written);
                 App.Logger.WriteLine(LOG,
                     $"first pass: {ok} written, {miss} not in offset map, {fail} failed (of {_flags.Count})");
 
@@ -252,16 +272,6 @@
 
             fo = null!;
             return false;
-        }
-
-        // ZeroStrap tracks the version as a bare GUID ("9ac8595712b447a7"),
-        // the hpp dumps use the full form ("version-9ac8595712b447a7").
-        // Normalize both sides to the GUID tail for comparison.
-        private static bool BuildVersionsMatch(string expected, string actual)
-        {
-            static string Norm(string v) =>
-                v.StartsWith("version-", StringComparison.OrdinalIgnoreCase) ? v.Substring(8) : v;
-            return string.Equals(Norm(expected), Norm(actual), StringComparison.OrdinalIgnoreCase);
         }
     }
 }

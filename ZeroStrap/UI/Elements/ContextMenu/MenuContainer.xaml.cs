@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿using System.Diagnostics;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
 
@@ -7,6 +8,8 @@ using Windows.Win32.Foundation;
 using Windows.Win32.UI.WindowsAndMessaging;
 
 using ZeroStrap.Integrations;
+using ZeroStrap.Macros;
+using ZeroStrap.UI.Utility;
 
 namespace ZeroStrap.UI.Elements.ContextMenu
 {
@@ -18,6 +21,8 @@ namespace ZeroStrap.UI.Elements.ContextMenu
         // i wouldve gladly done this as mvvm but turns out that data binding just does not work with menuitems for some reason so idk this sucks
 
         private readonly Watcher _watcher;
+
+        private readonly MacroHostClient _macroHost = new();
 
         private ActivityWatcher? _activityWatcher => _watcher.ActivityWatcher;
 
@@ -45,6 +50,44 @@ namespace ZeroStrap.UI.Elements.ContextMenu
                 RichPresenceMenuItem.Visibility = Visibility.Visible;
 
             VersionTextBlock.Text = $"{App.ProjectName} v{App.Version}";
+        }
+
+        /// <summary>Shows the Macros section while the background macro host runs, with its current counts. Call before the menu opens.</summary>
+        public void RefreshMacros()
+        {
+            MacroHostStatus? status = _macroHost.ReadStatus();
+            bool running = status is not null;
+
+            var visibility = running ? Visibility.Visible : Visibility.Collapsed;
+
+            MacrosSeparatorTop.Visibility = visibility;
+            MacrosHeaderMenuItem.Visibility = visibility;
+            MacrosStopMenuItem.Visibility = visibility;
+            MacrosTurnOffMenuItem.Visibility = visibility;
+            MacrosStudioMenuItem.Visibility = visibility;
+            MacrosSeparatorBottom.Visibility = visibility;
+
+            if (status is not { } current)
+                return;
+
+            MacrosHeaderTextBlock.Text = current.Header(Strings.ContextMenu_Macros_Header, Strings.ContextMenu_Macros_HeaderPlaying);
+            MacrosStopMenuItem.IsEnabled = current.Playing > 0;
+        }
+
+        private void MacrosStopMenuItem_Click(object sender, RoutedEventArgs e) => _macroHost.StopPlaying();
+
+        private void MacrosTurnOffMenuItem_Click(object sender, RoutedEventArgs e) => _macroHost.TurnOff();
+
+        private void MacrosStudioMenuItem_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                Process.Start(Paths.Process, "-settings");
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteException("MenuContainer::MacrosStudioMenuItem_Click", ex);
+            }
         }
 
         public void ShowServerInformationWindow()

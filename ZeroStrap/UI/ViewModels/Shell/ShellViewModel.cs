@@ -10,6 +10,7 @@ namespace ZeroStrap.UI.ViewModels.Shell
     {
         Overview,
         Configure,
+        GameProfiles,
         ModsStudio,
         MacroStudio,
         Appearance,

@@ -109,6 +109,7 @@ namespace ZeroStrap.UI.Elements.Shell
                 Page page = section switch
                 {
                     ShellSection.Configure => new ConfigurePage(configureTab),
+                    ShellSection.GameProfiles => new GameProfilesPage(),
                     ShellSection.ModsStudio => BuildModsStudio(),
                     ShellSection.MacroStudio => new MacroStudioPage(),
                     ShellSection.Appearance => new AppearancePage(),
@@ -124,12 +125,13 @@ namespace ZeroStrap.UI.Elements.Shell
                 {
                     case ShellSection.Overview: NavOverview.IsChecked = true; break;
                     case ShellSection.Configure: NavConfigure.IsChecked = true; break;
+                    case ShellSection.GameProfiles: NavGameProfiles.IsChecked = true; break;
                     case ShellSection.ModsStudio: NavModsStudio.IsChecked = true; break;
                     case ShellSection.MacroStudio: NavMacroStudio.IsChecked = true; break;
                     case ShellSection.Appearance: NavAppearance.IsChecked = true; break;
                     case ShellSection.System: NavSystem.IsChecked = true; break;
                     case ShellSection.About:
-                        foreach (var nav in new[] { NavOverview, NavConfigure, NavModsStudio, NavMacroStudio, NavAppearance, NavSystem })
+                        foreach (var nav in new[] { NavOverview, NavConfigure, NavGameProfiles, NavModsStudio, NavMacroStudio, NavAppearance, NavSystem })
                             nav.IsChecked = false;
                         break;
                 }
@@ -282,7 +284,9 @@ namespace ZeroStrap.UI.Elements.Shell
                     Keywords = new[] { "fast flags", "fflags", "flags", "editor", "configure" }, Run = () => NavigateTo(ShellSection.Configure, ConfigureTab.FastFlags) },
             new() { Title = "Fast Flag Editor", Hint = "Configure › Fast Flags › Editor", Group = "Go to", Icon = SymbolRegular.EditSettings24,
                     Keywords = new[] { "fast flag editor", "flag editor", "edit flags" }, Run = OpenFastFlagEditor },
-            new() { Title = "Mods Studio", Hint = "Turn mods on or off, resolve conflicts, built-in mods", Group = "Go to", Icon = SymbolRegular.PuzzlePiece24,
+            new() { Title = "Game profiles", Hint = "Extra flags and macros per game", Group = "Go to", Icon = SymbolRegular.Games24,
+                    Keywords = new[] { "game profiles", "profiles", "per game", "game", "games", "flags per game" }, Run = () => NavigateTo(ShellSection.GameProfiles) },
+            new() { Title = "Mods Studio", Hint ="Turn mods on or off, resolve conflicts, built-in mods", Group = "Go to", Icon = SymbolRegular.PuzzlePiece24,
                     Keywords = new[] { "mods", "mods studio", "modifications", "mod packages", "conflicts", "fonts", "cursor", "emoji", "sounds" }, Run = () => NavigateTo(ShellSection.ModsStudio) },
             new() { Title = "Macro Studio", Hint = "Record and edit macros", Group = "Go to", Icon = SymbolRegular.Record24,
                     Keywords = new[] { "macro", "macros", "record", "automation", "hotkey" }, Run = () => NavigateTo(ShellSection.MacroStudio) },

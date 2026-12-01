@@ -68,22 +68,32 @@
 
                     <!-- Backups -->
                     <Border Style="{StaticResource ZeroListRowStyle}" Padding="0,16">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <Border Style="{StaticResource ZeroIconTileStyle}"><ui:SymbolIcon Symbol="Archive24" Style="{StaticResource ZeroIconTileGlyphStyle}" /></Border>
-                            <StackPanel Grid.Column="1" Margin="14,0,16,0" VerticalAlignment="Center">
-                                <TextBlock Text="Backups" Style="{StaticResource RowTitle}" />
-                                <TextBlock x:Name="BackupsDescription" Text="Snapshot of Fast Flags, settings and state." Style="{StaticResource RowDescription}" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                                <ui:Button Content="Back up now" Icon="ArrowExportUp24" Style="{StaticResource ZeroButtonPrimary}" Click="ExportConfig_Click" Margin="0,0,8,0" />
-                                <ui:Button Content="Open folder" Icon="FolderOpen24" Style="{StaticResource ZeroButtonGhost}" Click="OpenBackups_Click" />
-                            </StackPanel>
-                        </Grid>
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <Border Style="{StaticResource ZeroIconTileStyle}"><ui:SymbolIcon Symbol="Archive24" Style="{StaticResource ZeroIconTileGlyphStyle}" /></Border>
+                                <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="Backups" Style="{StaticResource RowTitle}" />
+                                    <TextBlock x:Name="BackupsDescription" Text="Everything: settings, flags, collections, themes, mods, macros and game profiles." TextWrapping="Wrap" Style="{StaticResource RowDescription}" />
+                                </StackPanel>
+                                <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                                    <ui:Button x:Name="BackUpNowButton" Content="Back up now" Icon="ArrowExportUp24" Style="{StaticResource ZeroButtonPrimary}" Click="ExportConfig_Click" Margin="0,0,8,0" />
+                                    <ui:Button x:Name="ImportBackupButton" Content="Import file" Icon="ArrowImport24" Style="{StaticResource ZeroButtonGhost}" Click="ImportBackup_Click" Margin="0,0,8,0" />
+                                    <ui:Button Content="Open folder" Icon="FolderOpen24" Style="{StaticResource ZeroButtonGhost}" Click="OpenBackups_Click" />
+                                </StackPanel>
+                            </Grid>
+                            <Border Style="{StaticResource ZeroDividerStyle}" Margin="0,14,0,6" />
+                            <TextBlock x:Name="BackupsEmptyText" Text="No backups yet." Style="{StaticResource RowDescription}" Margin="0,6,0,4" />
+                            <StackPanel x:Name="BackupsList" />
+                            <ui:Button x:Name="BackupsShowAllButton" Style="{StaticResource ZeroButtonGhostSmall}" HorizontalAlignment="Left" Margin="0,4,0,0" Visibility="Collapsed" Click="ShowAllBackups_Click" />
+                        </StackPanel>
                     </Border>
 
                     <!-- Updates -->

@@ -820,6 +820,69 @@ namespace ZeroStrap.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Macros · {0} armed.
+        /// </summary>
+        public static string ContextMenu_Macros_Header {
+            get {
+                return ResourceManager.GetString("ContextMenu.Macros.Header", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Macros · {0} armed · {1} playing.
+        /// </summary>
+        public static string ContextMenu_Macros_HeaderPlaying {
+            get {
+                return ResourceManager.GetString("ContextMenu.Macros.HeaderPlaying", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stop playing macros.
+        /// </summary>
+        public static string ContextMenu_Macros_Stop {
+            get {
+                return ResourceManager.GetString("ContextMenu.Macros.Stop", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stops the macros that are playing and releases their keys. Shortcuts keep working..
+        /// </summary>
+        public static string ContextMenu_Macros_StopTooltip {
+            get {
+                return ResourceManager.GetString("ContextMenu.Macros.StopTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Turn off macros until next launch.
+        /// </summary>
+        public static string ContextMenu_Macros_TurnOff {
+            get {
+                return ResourceManager.GetString("ContextMenu.Macros.TurnOff", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No macro shortcut works until you open ZeroStrap or launch Roblox again..
+        /// </summary>
+        public static string ContextMenu_Macros_TurnOffTooltip {
+            get {
+                return ResourceManager.GetString("ContextMenu.Macros.TurnOffTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open Macro Studio.
+        /// </summary>
+        public static string ContextMenu_Macros_OpenStudio {
+            get {
+                return ResourceManager.GetString("ContextMenu.Macros.OpenStudio", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Copy Instance ID.
         /// </summary>
         public static string ContextMenu_ServerInformation_CopyInstanceId {
@@ -5088,6 +5151,195 @@ namespace ZeroStrap.Resources {
         public static string Menu_FastFlagEditor_Shortcuts_SnackbarTitle {
             get {
                 return ResourceManager.GetString("Menu.FastFlagEditor.Shortcuts.SnackbarTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Roblox closed right after starting.
+        /// </summary>
+        public static string Dialog_LaunchFailure_Title_Closed {
+            get {
+                return ResourceManager.GetString("Dialog.LaunchFailure.Title.Closed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Roblox is taking a long time to start.
+        /// </summary>
+        public static string Dialog_LaunchFailure_Title_Slow {
+            get {
+                return ResourceManager.GetString("Dialog.LaunchFailure.Title.Slow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Likely cause: memory flags written into Roblox..
+        /// </summary>
+        public static string Dialog_LaunchFailure_Cause_Memory {
+            get {
+                return ResourceManager.GetString("Dialog.LaunchFailure.Cause.Memory", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Likely cause: Fast Flags changed since your last working launch ({0})..
+        /// </summary>
+        public static string Dialog_LaunchFailure_Cause_FlagsChanged {
+            get {
+                return ResourceManager.GetString("Dialog.LaunchFailure.Cause.FlagsChanged", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ZeroStrap couldn't find the cause. It may not be a ZeroStrap issue..
+        /// </summary>
+        public static string Dialog_LaunchFailure_Cause_Unknown {
+            get {
+                return ResourceManager.GetString("Dialog.LaunchFailure.Cause.Unknown", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Roblox is still running but hasn't opened its log yet..
+        /// </summary>
+        public static string Dialog_LaunchFailure_Cause_Slow {
+            get {
+                return ResourceManager.GetString("Dialog.LaunchFailure.Cause.Slow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Checked: Roblox {0} · memory flags {1} · {2}.
+        /// </summary>
+        public static string Dialog_LaunchFailure_Details {
+            get {
+                return ResourceManager.GetString("Dialog.LaunchFailure.Details", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to closed within 15 s.
+        /// </summary>
+        public static string Dialog_LaunchFailure_Checked_Closed {
+            get {
+                return ResourceManager.GetString("Dialog.LaunchFailure.Checked.Closed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to still running.
+        /// </summary>
+        public static string Dialog_LaunchFailure_Checked_Running {
+            get {
+                return ResourceManager.GetString("Dialog.LaunchFailure.Checked.Running", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to not used.
+        /// </summary>
+        public static string Dialog_LaunchFailure_Checked_MemNotUsed {
+            get {
+                return ResourceManager.GetString("Dialog.LaunchFailure.Checked.MemNotUsed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to skipped (offsets for another version).
+        /// </summary>
+        public static string Dialog_LaunchFailure_Checked_MemSkipped {
+            get {
+                return ResourceManager.GetString("Dialog.LaunchFailure.Checked.MemSkipped", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to written.
+        /// </summary>
+        public static string Dialog_LaunchFailure_Checked_MemWritten {
+            get {
+                return ResourceManager.GetString("Dialog.LaunchFailure.Checked.MemWritten", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} flags changed since last good launch.
+        /// </summary>
+        public static string Dialog_LaunchFailure_Checked_Changed {
+            get {
+                return ResourceManager.GetString("Dialog.LaunchFailure.Checked.Changed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to no last good launch saved.
+        /// </summary>
+        public static string Dialog_LaunchFailure_Checked_NoSnapshot {
+            get {
+                return ResourceManager.GetString("Dialog.LaunchFailure.Checked.NoSnapshot", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to [Read the troubleshooting guide]({0}).
+        /// </summary>
+        public static string Dialog_LaunchFailure_Help {
+            get {
+                return ResourceManager.GetString("Dialog.LaunchFailure.Help", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open log.
+        /// </summary>
+        public static string Dialog_LaunchFailure_Button_OpenLog {
+            get {
+                return ResourceManager.GetString("Dialog.LaunchFailure.Button.OpenLog", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Restore last working flags.
+        /// </summary>
+        public static string Dialog_LaunchFailure_Button_Restore {
+            get {
+                return ResourceManager.GetString("Dialog.LaunchFailure.Button.Restore", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Launch without memory flags.
+        /// </summary>
+        public static string Dialog_LaunchFailure_Button_NoMemory {
+            get {
+                return ResourceManager.GetString("Dialog.LaunchFailure.Button.NoMemory", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Replace your current {0} flags with the {1} from your last working launch?.
+        /// </summary>
+        public static string Dialog_LaunchFailure_Restore_Confirm {
+            get {
+                return ResourceManager.GetString("Dialog.LaunchFailure.Restore.Confirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Flags restored. Your previous flags were saved to {0}..
+        /// </summary>
+        public static string Dialog_LaunchFailure_Restore_Done {
+            get {
+                return ResourceManager.GetString("Dialog.LaunchFailure.Restore.Done", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't restore your flags: {0}.
+        /// </summary>
+        public static string Dialog_LaunchFailure_Restore_Failed {
+            get {
+                return ResourceManager.GetString("Dialog.LaunchFailure.Restore.Failed", resourceCulture);
             }
         }
     }

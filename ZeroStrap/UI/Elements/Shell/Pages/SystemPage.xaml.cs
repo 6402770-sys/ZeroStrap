@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -43,13 +44,10 @@ namespace ZeroStrap.UI.Elements.Shell.Pages
             {
                 int logs = Directory.Exists(Paths.Logs) ? Directory.GetFiles(Paths.Logs, "*.log").Length : 0;
                 LogsDescription.Text = $"{logs} log file{(logs == 1 ? "" : "s")} · one per session.";
-
-                int backups = Directory.Exists(BackupsRoot) ? Directory.GetDirectories(BackupsRoot).Length : 0;
-                BackupsDescription.Text = backups == 0
-                    ? "Snapshot of Fast Flags, settings and state. No backups yet."
-                    : $"Snapshot of Fast Flags, settings and state. {backups} saved.";
             }
             catch { }
+
+            RefreshBackups();
 
             UpdatesDescription.Text = $"This build: v{App.Version}. Compares against the latest GitHub release.";
         }
@@ -173,39 +171,197 @@ namespace ZeroStrap.UI.Elements.Shell.Pages
 
         private static string BackupsRoot => Path.Combine(Paths.Base, "Backups");
 
+        private const int BackupsShownByDefault = 5;
+        private bool _showAllBackups;
+
+        private void RefreshBackups()
+        {
+            BackupsList.Children.Clear();
+
+            IReadOnlyList<ZeroStrap.Backup.BackupInfo> backups;
+
+            try
+            {
+                backups = ZeroStrap.UI.Utility.BackupFlow.CreateEngine().List();
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteException("SystemPage::RefreshBackups", ex);
+                backups = Array.Empty<ZeroStrap.Backup.BackupInfo>();
+            }
+
+            BackupsEmptyText.Visibility = backups.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+
+            foreach (var backup in backups.Take(_showAllBackups ? int.MaxValue : BackupsShownByDefault))
+                BackupsList.Children.Add(BuildBackupRow(backup));
+
+            if (backups.Count > BackupsShownByDefault)
+            {
+                BackupsShowAllButton.Content = _showAllBackups ? "Show fewer" : $"Show all ({backups.Count})";
+                BackupsShowAllButton.Visibility = Visibility.Visible;
+            }
+            else
+            {
+                BackupsShowAllButton.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private UIElement BuildBackupRow(ZeroStrap.Backup.BackupInfo backup)
+        {
+            var grid = new Grid { Margin = new Thickness(0, 4, 0, 4) };
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+            var text = new TextBlock
+            {
+                Text = ZeroStrap.Backup.BackupText.Describe(backup),
+                VerticalAlignment = VerticalAlignment.Center,
+                TextTrimming = TextTrimming.CharacterEllipsis,
+                ToolTip = backup.FileName,
+            };
+            text.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorPrimaryBrush");
+            text.SetResourceReference(TextBlock.FontSizeProperty, "ZeroFontSize14");
+            grid.Children.Add(text);
+
+            var restore = RowButton("Restore", () => RestoreBackup(backup));
+            Grid.SetColumn(restore, 1);
+            restore.Margin = new Thickness(8, 0, 0, 0);
+            var export = RowButton("Export", () => ExportBackup(backup));
+            Grid.SetColumn(export, 2);
+            export.Margin = new Thickness(6, 0, 0, 0);
+            grid.Children.Add(restore);
+            grid.Children.Add(export);
+
+            return grid;
+        }
+
+        private Wpf.Ui.Controls.Button RowButton(string label, Action click)
+        {
+            var button = new Wpf.Ui.Controls.Button { Content = label };
+            button.SetResourceReference(StyleProperty, "ZeroButtonGhostSmall");
+            System.Windows.Automation.AutomationProperties.SetName(button, label);
+            button.Click += (_, _) => click();
+            return button;
+        }
+
+        private void ShowAllBackups_Click(object sender, RoutedEventArgs e)
+        {
+            _showAllBackups = !_showAllBackups;
+            RefreshBackups();
+        }
+
         private void ExportConfig_Click(object sender, RoutedEventArgs e)
         {
             try
             {
-                Directory.CreateDirectory(BackupsRoot);
-                var stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss");
-                var dir = Path.Combine(BackupsRoot, $"ZeroStrap-{stamp}");
-                Directory.CreateDirectory(dir);
+                var path = ZeroStrap.UI.Utility.BackupFlow.CreateEngine().Create();
+                ZeroStrap.UI.Utility.ActivityLog.Record(ZeroStrap.UI.Utility.ActivityType.Backup, "Backup saved", Path.GetFileName(path));
+                RefreshBackups();
 
-                // Settings and state JSONs
-                CopyIfExists(Path.Combine(Paths.Base, "Settings.json"), Path.Combine(dir, "Settings.json"));
-                CopyIfExists(Path.Combine(Paths.Base, "State.json"), Path.Combine(dir, "State.json"));
-
-                // Fast Flags JSON (lives inside the Modifications tree)
-                var flagsPath = App.FastFlags.FileLocation;
-                if (File.Exists(flagsPath))
-                {
-                    var dest = Path.Combine(dir, "ClientAppSettings.json");
-                    File.Copy(flagsPath, dest, overwrite: true);
-                }
-
-                ZeroStrap.UI.Utility.ActivityLog.Record(ZeroStrap.UI.Utility.ActivityType.Backup, "Configuration backed up", Path.GetFileName(dir));
-                Refresh();
-
-                Frontend.ShowMessageBox(
-                    $"Backup saved to:\n{dir}",
-                    MessageBoxImage.Information);
+                Frontend.ShowMessageBox("Backup saved.", MessageBoxImage.Information);
             }
             catch (Exception ex)
             {
                 App.Logger.WriteException("SystemPage::ExportConfig_Click", ex);
                 Frontend.ShowMessageBox($"Backup failed: {ex.Message}", MessageBoxImage.Error);
             }
+        }
+
+        private void ExportBackup(ZeroStrap.Backup.BackupInfo backup)
+        {
+            var dialog = new Microsoft.Win32.SaveFileDialog
+            {
+                Title = "Export backup",
+                FileName = backup.FileName,
+                Filter = "ZeroStrap backup (*.zsbackup)|*.zsbackup",
+                DefaultExt = ".zsbackup",
+                AddExtension = true,
+                OverwritePrompt = true,
+            };
+
+            if (dialog.ShowDialog() != true)
+                return;
+
+            try
+            {
+                File.Copy(backup.Path, dialog.FileName, overwrite: true);
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteException("SystemPage::ExportBackup", ex);
+                Frontend.ShowMessageBox($"Export failed: {ex.Message}", MessageBoxImage.Error);
+            }
+        }
+
+        private void ImportBackup_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new Microsoft.Win32.OpenFileDialog
+            {
+                Title = "Import backup",
+                Filter = "ZeroStrap backup (*.zsbackup)|*.zsbackup",
+                CheckFileExists = true,
+            };
+
+            if (dialog.ShowDialog() != true)
+                return;
+
+            try
+            {
+                var engine = ZeroStrap.UI.Utility.BackupFlow.CreateEngine();
+                string imported = engine.Import(dialog.FileName);
+                RefreshBackups();
+
+                var info = engine.List().FirstOrDefault(b => string.Equals(b.Path, imported, StringComparison.OrdinalIgnoreCase));
+
+                if (info is not null)
+                    RestoreBackup(info);
+            }
+            catch (ZeroStrap.Backup.BackupException ex)
+            {
+                Frontend.ShowMessageBox(ex.Message, MessageBoxImage.Warning);
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteException("SystemPage::ImportBackup_Click", ex);
+                Frontend.ShowMessageBox($"Import failed: {ex.Message}", MessageBoxImage.Error);
+            }
+        }
+
+        private async void RestoreBackup(ZeroStrap.Backup.BackupInfo backup)
+        {
+            var window = Window.GetWindow(this);
+            var dialog = new ZeroStrap.UI.Elements.Dialogs.RestoreBackupDialog(backup);
+
+            if (window is not null)
+                dialog.Owner = window;
+
+            if (dialog.ShowDialog() != true || dialog.SelectedParts.Count == 0)
+                return;
+
+            // nothing else may touch settings while the files are being replaced
+            if (window is not null)
+                window.IsEnabled = false;
+
+            bool restarting = false;
+
+            try
+            {
+                restarting = await ZeroStrap.UI.Utility.BackupFlow.RestoreAsync(backup, dialog.SelectedParts);
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteException("SystemPage::RestoreBackup", ex);
+                Frontend.ShowMessageBox($"Restore failed: {ex.Message}", MessageBoxImage.Error);
+            }
+            finally
+            {
+                if (!restarting && window is not null)
+                    window.IsEnabled = true;
+            }
+
+            if (!restarting)
+                RefreshBackups();
         }
 
         private void OpenBackups_Click(object sender, RoutedEventArgs e)

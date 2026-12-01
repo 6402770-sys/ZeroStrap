@@ -91,6 +91,13 @@
                             <TextBlock Text="Configure" VerticalAlignment="Center" />
                         </StackPanel>
                     </RadioButton>
+                    <RadioButton x:Name="NavGameProfiles" Style="{StaticResource ZeroNavItem}" GroupName="ShellNav"
+                                 Checked="Nav_Checked" Tag="GameProfiles">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="Games24" FontSize="19" Margin="0,0,14,0" />
+                            <TextBlock Text="Game profiles" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
                     <RadioButton x:Name="NavModsStudio" Style="{StaticResource ZeroNavItem}" GroupName="ShellNav"
                                  Checked="Nav_Checked" Tag="ModsStudio">
                         <Grid>

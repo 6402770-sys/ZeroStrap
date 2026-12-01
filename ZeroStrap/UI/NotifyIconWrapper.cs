@@ -20,11 +20,15 @@ namespace ZeroStrap.UI
 
         EventHandler? _alertClickHandler;
 
+        // Held while this icon exists so the background macro host hides its own icon (this menu has a Macros section).
+        private readonly EventWaitHandle? _trayPresence;
+
         public NotifyIconWrapper(Watcher watcher)
         {
             App.Logger.WriteLine("NotifyIconWrapper::NotifyIconWrapper", "Initializing notification area icon");
 
             _watcher = watcher;
+            _trayPresence = Macros.MacroHostIpc.CreateWatcherTrayPresence();
 
             _notifyIcon = new(new System.ComponentModel.Container())
             {
@@ -48,6 +52,7 @@ namespace ZeroStrap.UI
             if (e.Button != System.Windows.Forms.MouseButtons.Right)
                 return;
 
+            _menuContainer.RefreshMacros();
             _menuContainer.Activate();
             _menuContainer.ContextMenu.IsOpen = true;
         }
@@ -140,6 +145,7 @@ namespace ZeroStrap.UI
 
             _menuContainer.Dispatcher.Invoke(_menuContainer.Close);
             _notifyIcon.Dispose();
+            _trayPresence?.Dispose();
 
             GC.SuppressFinalize(this);
         }

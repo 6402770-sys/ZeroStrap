@@ -50,6 +50,11 @@ namespace ZeroStrap
         private LaunchMode _launchMode;
 
         private string _launchCommandLine = App.LaunchSettings.RobloxLaunchArgs;
+
+        // Game profile of this launch (null: none matched or applying failed) and the flags this launch uses with it.
+        private GameProfiles.GameProfile? _gameProfile;
+        private Dictionary<string, string>? _profileFlags;
+
         private Version? _latestVersion = null;
         private string _latestVersionGuid = null!;
         private string _latestVersionDirectory = null!;
@@ -323,7 +328,15 @@ namespace ZeroStrap
                     App.Logger.WriteException("Bootstrapper::Run", ex);
                 }
 
+                // a previous game profile launch left its flags file in the version folder: take it out so the comparison
+                // below starts from the user's own flags again
+                GameProfiles.GameProfileLaunch.CleanupStale(
+                    Path.Combine(Paths.Base, GameProfiles.GameProfileLaunch.MarkerFileName),
+                    message => App.Logger.WriteLine("Bootstrapper::Run", message));
+
                 allModificationsApplied = await ApplyModifications();
+
+                await ApplyGameProfile();
             }
 
             // check registry entries for every launch, just in case the stock bootstrapper changes it back
@@ -597,6 +610,60 @@ namespace ZeroStrap
             }
         }
 
+        private void ShowLaunchFailureDialog(ZeroStrap.FastFlags.Memory.MemoryFlagInjector? injector)
+        {
+            const string LOG_IDENT = "Bootstrapper::ShowLaunchFailureDialog";
+
+            if (App.LaunchSettings.QuietFlag.Active)
+                return;
+
+            try
+            {
+                // brief check only: never keep a handle to Roblox open (Byfron)
+                bool exited;
+                try
+                {
+                    using var p = Process.GetProcessById(_appPid);
+                    exited = p.HasExited;
+                }
+                catch (Exception)
+                {
+                    exited = true;
+                }
+
+                var memory = injector?.Outcome switch
+                {
+                    ZeroStrap.FastFlags.Memory.MemoryInjectionOutcome.Written => ZeroStrap.UI.Utility.MemoryInjectionState.Wrote,
+                    ZeroStrap.FastFlags.Memory.MemoryInjectionOutcome.Refused => ZeroStrap.UI.Utility.MemoryInjectionState.Refused,
+                    _ => ZeroStrap.UI.Utility.MemoryInjectionState.NotUsed
+                };
+
+                var snapshot = ZeroStrap.UI.Utility.LastGoodFlags.Load();
+                int changed = snapshot is null
+                    ? -1
+                    : ZeroStrap.UI.Utility.LaunchFailureDiagnosis.CountChangedFlags(snapshot, ZeroStrap.UI.Utility.LastGoodFlags.Normalize(App.FastFlags.Prop));
+
+                var diagnosis = ZeroStrap.UI.Utility.LaunchFailureDiagnosis.Build(exited, memory, changed);
+                App.Logger.WriteLine(LOG_IDENT, $"{diagnosis.Cause} | {diagnosis.Details}");
+
+                System.Windows.Application.Current.Dispatcher.Invoke(() =>
+                    new ZeroStrap.UI.Elements.Dialogs.LaunchFailureDialog(diagnosis, snapshot).ShowDialog());
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteException(LOG_IDENT, ex);
+                Frontend.ShowPlayerErrorDialog();
+            }
+        }
+
+        // The flags this launch runs with: the user's, or with a game profile the merged set.
+        private int EffectiveFlagCount() => _profileFlags?.Count ?? App.FastFlags.Prop.Count;
+
+        private Dictionary<string, string> EffectiveFlags() =>
+            _profileFlags is not null
+                ? new Dictionary<string, string>(_profileFlags)
+                : App.FastFlags.Prop.ToDictionary(kv => kv.Key, kv => kv.Value?.ToString() ?? "");
+
         private void StartRoblox()
         {
             const string LOG_IDENT = "Bootstrapper::StartRoblox";
@@ -667,20 +734,22 @@ namespace ZeroStrap
 
             App.Logger.WriteLine(LOG_IDENT, $"Started Roblox (PID {_appPid}), waiting for log file");
 
+            ZeroStrap.FastFlags.Memory.MemoryFlagInjector? memoryInjector = null;
+
             // Live FFlag memory injection (ported from Roblox FFlag Manager).
             // ClientAppSettings.json already covers boot-time flags; this
             // handles the ones Roblox resets at runtime and the ones its
             // config loader filters out.
             if (App.Settings.Prop.UseMemoryFlagInjection
+                && !App.LaunchSettings.NoMemFlagsFlag.Active
                 && _launchMode == LaunchMode.Player
-                && App.FastFlags.Prop.Count > 0)
+                && EffectiveFlagCount() > 0)
             {
                 try
                 {
-                    var flagMap = App.FastFlags.Prop.ToDictionary(
-                        kv => kv.Key,
-                        kv => kv.Value?.ToString() ?? "");
+                    var flagMap = EffectiveFlags();
                     var injector = new ZeroStrap.FastFlags.Memory.MemoryFlagInjector(_appPid, flagMap, _latestVersionGuid);
+                    memoryInjector = injector;
                     injector.StartBackground(App.Settings.Prop.EnableMemoryFlagWatchdog);
                     App.Logger.WriteLine(LOG_IDENT, $"Started memory FFlag injector for pid {_appPid} ({flagMap.Count} flags, watchdog={App.Settings.Prop.EnableMemoryFlagWatchdog}, build={_latestVersionGuid})");
                 }
@@ -695,12 +764,15 @@ namespace ZeroStrap
             if (String.IsNullOrEmpty(logFileName))
             {
                 App.Logger.WriteLine(LOG_IDENT, "Unable to identify log file");
-                Frontend.ShowPlayerErrorDialog();
+                ShowLaunchFailureDialog(memoryInjector);
                 return;
             }
             else
             {
                 App.Logger.WriteLine(LOG_IDENT, $"Got log file as {logFileName}");
+
+                if (_launchMode == LaunchMode.Player)
+                    ZeroStrap.UI.Utility.LastGoodFlags.Save(App.FastFlags.Prop);
             }
 
             _mutex?.ReleaseAsync();
@@ -745,13 +817,12 @@ namespace ZeroStrap
             // is what makes the watchdog survive ZeroStrap's own exit.
             Dictionary<string, string>? memoryWatchdogFlags = null;
             if (App.Settings.Prop.UseMemoryFlagInjection
+                && !App.LaunchSettings.NoMemFlagsFlag.Active
                 && App.Settings.Prop.EnableMemoryFlagWatchdog
                 && _launchMode == LaunchMode.Player
-                && App.FastFlags.Prop.Count > 0)
+                && EffectiveFlagCount() > 0)
             {
-                memoryWatchdogFlags = App.FastFlags.Prop.ToDictionary(
-                    kv => kv.Key,
-                    kv => kv.Value?.ToString() ?? "");
+                memoryWatchdogFlags = EffectiveFlags();
             }
 
             if (App.Settings.Prop.EnableActivityTracking
@@ -784,7 +855,7 @@ namespace ZeroStrap
             // Macros keep working after this window closes: a background host owns them for the Roblox session (it does
             // nothing and exits if no macro has a shortcut, or if the settings window already runs them).
             if (_launchMode == LaunchMode.Player)
-                UI.Utility.MacroBackgroundHost.StartProcess();
+                UI.Utility.MacroBackgroundHost.StartProcess(_gameProfile);
 
             // allow for window to show, since the log is created pretty far beforehand
             Thread.Sleep(1000);
@@ -1460,6 +1531,69 @@ namespace ZeroStrap
             App.Logger.WriteLine(LOG_IDENT, "Starting background updater");
 
             Process.Start(Paths.Process, $"-backgroundupdater {_launchMode}");
+        }
+
+        /// <summary>
+        /// Game profiles: after the user's flags are in the version folder, a Player launch into a game that has an enabled
+        /// profile gets the merged flags written there instead, for this launch only (the user's flags file is untouched and the
+        /// next launch's content comparison restores it). Any problem is logged and the launch goes on with the user's flags.
+        /// </summary>
+        private async Task ApplyGameProfile()
+        {
+            const string LOG_IDENT = "Bootstrapper::ApplyGameProfile";
+
+            _gameProfile = null;
+            _profileFlags = null;
+
+            if (_launchMode != LaunchMode.Player)
+                return;
+
+            string markerPath = Path.Combine(Paths.Base, GameProfiles.GameProfileLaunch.MarkerFileName);
+
+            try
+            {
+                var store = GameProfiles.GameProfileStore.Default();
+
+                if (!File.Exists(store.FilePath))
+                    return;
+
+                // the flags file is not copied into the version folder when the flag manager is off; a profile would stay there
+                if (!App.Settings.Prop.UseFastFlagManager)
+                {
+                    App.Logger.WriteLine(LOG_IDENT, "Fast Flag manager is off, game profiles are not applied");
+                    return;
+                }
+
+                var baseFlags = App.FastFlags.Prop.ToDictionary(kv => kv.Key, kv => kv.Value?.ToString() ?? "");
+
+                var plan = await GameProfiles.GameProfileLaunch.PlanAsync(
+                    _launchCommandLine,
+                    baseFlags,
+                    new GameProfiles.ProfileMatcher(store, new GameProfiles.RobloxGameLookup(), log: message => App.Logger.WriteLine(LOG_IDENT, message)),
+                    FastFlagCollections.LogicalProcessorDetector.Detect().Count,
+                    message => App.Logger.WriteLine(LOG_IDENT, message));
+
+                if (plan is null)
+                    return;
+
+                string versionFile = Path.Combine(_latestVersionDirectory, "ClientSettings", "ClientAppSettings.json");
+
+                GameProfiles.GameProfileLaunch.Write(versionFile, markerPath, plan.Merge.Flags);
+
+                _gameProfile = plan.Profile;
+                _profileFlags = plan.Merge.Flags;
+
+                App.Logger.WriteLine(LOG_IDENT, plan.Describe());
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteLine(LOG_IDENT, "Game profile failed, launching normally");
+                App.Logger.WriteException(LOG_IDENT, ex);
+
+                // GameProfileLaunch.Write puts the previous file back when it fails, so the user's flags are what is in the folder
+                _gameProfile = null;
+                _profileFlags = null;
+            }
         }
 
         private async Task<bool> ApplyModifications()

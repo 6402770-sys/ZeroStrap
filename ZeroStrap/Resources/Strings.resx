@@ -1009,6 +1009,27 @@ Every person here is ranked by their overall pledge.</value>
   <data name="ContextMenu.GameHistory.Title" xml:space="preserve">
     <value>Game history</value>
   </data>
+  <data name="ContextMenu.Macros.Header" xml:space="preserve">
+    <value>Macros · {0} armed</value>
+  </data>
+  <data name="ContextMenu.Macros.HeaderPlaying" xml:space="preserve">
+    <value>Macros · {0} armed · {1} playing</value>
+  </data>
+  <data name="ContextMenu.Macros.Stop" xml:space="preserve">
+    <value>Stop playing macros</value>
+  </data>
+  <data name="ContextMenu.Macros.StopTooltip" xml:space="preserve">
+    <value>Stops the macros that are playing and releases their keys. Shortcuts keep working.</value>
+  </data>
+  <data name="ContextMenu.Macros.TurnOff" xml:space="preserve">
+    <value>Turn off macros until next launch</value>
+  </data>
+  <data name="ContextMenu.Macros.TurnOffTooltip" xml:space="preserve">
+    <value>No macro shortcut works until you open ZeroStrap or launch Roblox again.</value>
+  </data>
+  <data name="ContextMenu.Macros.OpenStudio" xml:space="preserve">
+    <value>Open Macro Studio</value>
+  </data>
   <data name="ContextMenu.GameHistory.Rejoin" xml:space="preserve">
     <value>Rejoin</value>
   </data>
@@ -1893,5 +1914,68 @@ Capture the current flags with the camera button, or import a preset file.</valu
   </data>
   <data name="Menu.FastFlagEditor.Shortcuts.SnackbarTitle" xml:space="preserve">
     <value>Fast Flag shortcut</value>
+  </data>
+  <data name="Dialog.LaunchFailure.Title.Closed" xml:space="preserve">
+    <value>Roblox closed right after starting</value>
+  </data>
+  <data name="Dialog.LaunchFailure.Title.Slow" xml:space="preserve">
+    <value>Roblox is taking a long time to start</value>
+  </data>
+  <data name="Dialog.LaunchFailure.Cause.Memory" xml:space="preserve">
+    <value>Likely cause: memory flags written into Roblox.</value>
+  </data>
+  <data name="Dialog.LaunchFailure.Cause.FlagsChanged" xml:space="preserve">
+    <value>Likely cause: Fast Flags changed since your last working launch ({0}).</value>
+  </data>
+  <data name="Dialog.LaunchFailure.Cause.Unknown" xml:space="preserve">
+    <value>ZeroStrap couldn't find the cause. It may not be a ZeroStrap issue.</value>
+  </data>
+  <data name="Dialog.LaunchFailure.Cause.Slow" xml:space="preserve">
+    <value>Roblox is still running but hasn't opened its log yet.</value>
+  </data>
+  <data name="Dialog.LaunchFailure.Details" xml:space="preserve">
+    <value>Checked: Roblox {0} · memory flags {1} · {2}</value>
+  </data>
+  <data name="Dialog.LaunchFailure.Checked.Closed" xml:space="preserve">
+    <value>closed within 15 s</value>
+  </data>
+  <data name="Dialog.LaunchFailure.Checked.Running" xml:space="preserve">
+    <value>still running</value>
+  </data>
+  <data name="Dialog.LaunchFailure.Checked.MemNotUsed" xml:space="preserve">
+    <value>not used</value>
+  </data>
+  <data name="Dialog.LaunchFailure.Checked.MemSkipped" xml:space="preserve">
+    <value>skipped (offsets for another version)</value>
+  </data>
+  <data name="Dialog.LaunchFailure.Checked.MemWritten" xml:space="preserve">
+    <value>written</value>
+  </data>
+  <data name="Dialog.LaunchFailure.Checked.Changed" xml:space="preserve">
+    <value>{0} flags changed since last good launch</value>
+  </data>
+  <data name="Dialog.LaunchFailure.Checked.NoSnapshot" xml:space="preserve">
+    <value>no last good launch saved</value>
+  </data>
+  <data name="Dialog.LaunchFailure.Help" xml:space="preserve">
+    <value>[Read the troubleshooting guide]({0})</value>
+  </data>
+  <data name="Dialog.LaunchFailure.Button.OpenLog" xml:space="preserve">
+    <value>Open log</value>
+  </data>
+  <data name="Dialog.LaunchFailure.Button.Restore" xml:space="preserve">
+    <value>Restore last working flags</value>
+  </data>
+  <data name="Dialog.LaunchFailure.Button.NoMemory" xml:space="preserve">
+    <value>Launch without memory flags</value>
+  </data>
+  <data name="Dialog.LaunchFailure.Restore.Confirm" xml:space="preserve">
+    <value>Replace your current {0} flags with the {1} from your last working launch?</value>
+  </data>
+  <data name="Dialog.LaunchFailure.Restore.Done" xml:space="preserve">
+    <value>Flags restored. Your previous flags were saved to {0}.</value>
+  </data>
+  <data name="Dialog.LaunchFailure.Restore.Failed" xml:space="preserve">
+    <value>Couldn't restore your flags: {0}</value>
   </data>
 </root>

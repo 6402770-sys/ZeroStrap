@@ -120,6 +120,7 @@ namespace ZeroStrap.Macros
         private bool _anyPaused;
 
         private Hotkey[] _macroHotkeys = Array.Empty<Hotkey>();
+        private IReadOnlyCollection<string>? _armOnlyIds;
         private int _shutdown;
         private int _paused;
 
@@ -154,6 +155,17 @@ namespace ZeroStrap.Macros
         /// internal lock. Read <see cref="RunningMacroIds"/> for the details.
         /// </summary>
         public event Action<MacroRuntimeState>? StateChanged;
+
+        /// <summary>
+        /// Null (the default): macros that are enabled and have a shortcut are armed. A game profile launch sets the ids of the
+        /// profile's macros instead: only those are armed (whether or not they are enabled). Takes effect at the next
+        /// <see cref="ReloadHotkeys"/>; a shortcut press also re-checks it.
+        /// </summary>
+        public IReadOnlyCollection<string>? ArmOnlyIds
+        {
+            get => Volatile.Read(ref _armOnlyIds);
+            set => Volatile.Write(ref _armOnlyIds, value);
+        }
 
         /// <summary>A user-facing notice: failed shortcut, blocked input, emergency stop, recorder restart, macro failure, too many macros.</summary>
         public event Action<string>? Warning;
@@ -794,9 +806,11 @@ namespace ZeroStrap.Macros
             var groups = new Dictionary<Hotkey, List<Macro>>();
             var order = new List<Hotkey>();
 
+            var armOnly = ArmOnlyIds;
+
             foreach (var macro in _store.LoadAll())
             {
-                if (!macro.Enabled || string.IsNullOrWhiteSpace(macro.Hotkey))
+                if (!GameProfiles.MacroArming.IsArmed(macro, armOnly))
                     continue;
 
                 HotkeyRegistration? refused = null;
@@ -983,7 +997,8 @@ namespace ZeroStrap.Macros
                     continue;
                 }
 
-                if (!macro.Enabled)
+                // the key press already proves it has a shortcut; only the enabled rule differs for a profile launch
+                if (ArmOnlyIds is { } only ? !only.Contains(macro.Id) : !macro.Enabled)
                     continue;
 
                 if (Start(macro) == MacroStartResult.TooManyRunning)

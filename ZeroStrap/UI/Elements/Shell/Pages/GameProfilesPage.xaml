@@ -1,0 +1,191 @@
+<Page x:Class="ZeroStrap.UI.Elements.Shell.Pages.GameProfilesPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      xmlns:motion="clr-namespace:ZeroStrap.UI.Utility"
+      mc:Ignorable="d"
+      d:DesignHeight="720" d:DesignWidth="1030"
+      Title="Game profiles">
+
+    <Page.Resources>
+
+        <Style x:Key="FieldLabel" TargetType="TextBlock" BasedOn="{StaticResource ZeroCaptionStyle}">
+            <Setter Property="Margin" Value="2,0,0,6" />
+        </Style>
+
+        <DataTemplate x:Key="ProfileRowTemplate">
+            <Border Style="{StaticResource ZeroListRowStyle}" Padding="0,6">
+                <Grid>
+                    <Button Style="{StaticResource ZeroFlatButton}" Padding="8,8" Click="OpenProfile_Click"
+                            AutomationProperties.Name="{Binding Name, StringFormat='Edit {0}'}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Grid Width="40" Height="40">
+                                <Border CornerRadius="{DynamicResource ZeroRadius8}" Background="{DynamicResource ControlFillColorTertiaryBrush}"
+                                        BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1" />
+                                <Border CornerRadius="{DynamicResource ZeroRadius8}" Background="{Binding IconBrush}" />
+                            </Grid>
+                            <StackPanel Grid.Column="1" Margin="14,0,12,0" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Name}" ToolTip="{Binding Name}" TextTrimming="CharacterEllipsis" FontSize="14" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                <TextBlock Text="{Binding Summary}" ToolTip="{Binding Summary}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" FontSize="12"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                            <!-- room for the toggle that sits on top of the row -->
+                            <Border Grid.Column="2" Width="88" />
+                            <ui:SymbolIcon Grid.Column="3" Style="{StaticResource ZeroChevronStyle}" Margin="4,0,6,0" />
+                        </Grid>
+                    </Button>
+                    <ui:ToggleSwitch Style="{StaticResource ZeroToggle}" IsChecked="{Binding Enabled, Mode=OneWay}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                     Margin="0,0,34,0" Click="RowToggle_Click"
+                                     ToolTip="Apply this profile when you launch the game"
+                                     AutomationProperties.Name="{Binding Name, StringFormat='Turn on {0}'}" />
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate x:Key="FlagRowTemplate">
+            <StackPanel Margin="0,0,0,10">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="3*" />
+                        <ColumnDefinition Width="10" />
+                        <ColumnDefinition Width="2*" />
+                        <ColumnDefinition Width="8" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <ui:TextBox Style="{StaticResource ZeroTextField}" ClearButtonEnabled="False" MaxLength="200" PlaceholderText="Flag name, for example DFIntTaskSchedulerTargetFps"
+                                Text="{Binding Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                AutomationProperties.Name="Flag name" />
+                    <ui:TextBox Grid.Column="2" Style="{StaticResource ZeroTextField}" ClearButtonEnabled="False" MaxLength="4096" PlaceholderText="Value"
+                                Text="{Binding Value, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                AutomationProperties.Name="Flag value" />
+                    <ui:Button Grid.Column="4" Icon="Dismiss24" Style="{StaticResource ZeroButtonGhostSmall}" Click="RemoveFlag_Click" ToolTip="Remove this flag"
+                               AutomationProperties.Name="Remove flag" VerticalAlignment="Center" />
+                </Grid>
+                <TextBlock Text="{Binding Error}" Visibility="{Binding ErrorVisibility}" Margin="2,4,0,0" FontSize="12" TextWrapping="Wrap"
+                           Foreground="{DynamicResource ZeroStatusErrorBrush}" />
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate x:Key="MacroRowTemplate">
+            <CheckBox IsChecked="{Binding Selected, Mode=TwoWay}" Margin="0,2" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                      AutomationProperties.Name="{Binding Name}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                    <TextBlock Grid.Column="1" Text="{Binding Shortcut}" Margin="16,0,0,0" FontSize="12" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                </Grid>
+            </CheckBox>
+        </DataTemplate>
+    </Page.Resources>
+
+    <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <Grid Margin="{DynamicResource ZeroPageMarginSplitTall}" MaxWidth="900" HorizontalAlignment="Stretch">
+
+            <!-- ============================== LIST ============================== -->
+            <StackPanel x:Name="ListPanel">
+                <Grid motion:Motion.Enter="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="Game profiles" FontSize="{DynamicResource ZeroFontSize30}" FontWeight="{DynamicResource ZeroFontWeightHeading}"
+                                   Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                        <TextBlock Text="Extra flags and macros applied when you launch a specific game." FontSize="{DynamicResource ZeroFontSize14}" Margin="0,6,0,0"
+                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <ui:Button Grid.Column="1" x:Name="AddGameButton" Content="Add game" Icon="Add24" Style="{StaticResource ZeroButtonGhost}" VerticalAlignment="Top"
+                               Margin="16,6,0,0" Click="AddGame_Click" AutomationProperties.Name="Add game" />
+                </Grid>
+
+                <StackPanel Margin="0,26,0,0" motion:Motion.Enter="1">
+                    <ItemsControl x:Name="ProfileList" ItemTemplate="{StaticResource ProfileRowTemplate}" Focusable="False" />
+
+                    <StackPanel x:Name="EmptyState" Margin="0,56,0,56" HorizontalAlignment="Center" Visibility="Collapsed">
+                        <TextBlock Text="Add a game to give it its own flags and macros." Style="{StaticResource ZeroEmptyStateStyle}" />
+                        <ui:Button Content="Add game" Icon="Add24" Style="{StaticResource ZeroButtonPrimary}" HorizontalAlignment="Center" Margin="0,16,0,0"
+                                   Click="AddGame_Click" AutomationProperties.Name="Add game (empty list)" />
+                    </StackPanel>
+
+                    <TextBlock x:Name="FooterNote" Margin="0,18,0,0" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                               Text="Applies when the launch comes from that game's page. Switching games inside Roblox keeps the profile you launched with." />
+                </StackPanel>
+            </StackPanel>
+
+            <!-- ============================== EDITOR ============================== -->
+            <StackPanel x:Name="EditorPanel" Visibility="Collapsed">
+                <ui:Button x:Name="BackButton" Content="Game profiles" Icon="ArrowLeft24" Style="{StaticResource ZeroButtonGhost}" HorizontalAlignment="Left"
+                           Margin="-8,-4,0,0" Click="Back_Click" AutomationProperties.Name="Back to game profiles" />
+
+                <Grid Margin="0,14,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid Width="48" Height="48">
+                        <Border CornerRadius="{DynamicResource ZeroRadius10}" Background="{DynamicResource ControlFillColorTertiaryBrush}"
+                                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1" />
+                        <Border x:Name="EditorIcon" CornerRadius="{DynamicResource ZeroRadius10}" />
+                    </Grid>
+                    <StackPanel Grid.Column="1" Margin="16,0,12,0" VerticalAlignment="Center">
+                        <TextBlock x:Name="EditorName" TextTrimming="CharacterEllipsis" FontSize="{DynamicResource ZeroFontSize24}" FontWeight="{DynamicResource ZeroFontWeightHeading}"
+                                   Foreground="{DynamicResource TextFillColorPrimaryBrush}" AutomationProperties.Name="Profile game name" />
+                        <TextBlock x:Name="EditorSummary" Margin="0,3,0,0" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    </StackPanel>
+                    <ui:Button Grid.Column="2" Content="Remove profile" Icon="Delete24" Style="{StaticResource ZeroButtonGhost}" VerticalAlignment="Center"
+                               Foreground="{DynamicResource ZeroStatusErrorBrush}" Click="RemoveProfile_Click" AutomationProperties.Name="Remove profile" />
+                </Grid>
+
+                <!-- Fast Flags -->
+                <Border Style="{StaticResource ZeroCardStyle}" Padding="22,18,22,20" Margin="0,22,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Fast Flags" Style="{StaticResource ZeroCardTitleStyle}" />
+
+                        <TextBlock Text="Collection" Style="{StaticResource FieldLabel}" Margin="2,16,0,6" />
+                        <ComboBox x:Name="CollectionCombo" Style="{StaticResource ZeroDropdown}" HorizontalAlignment="Left" Width="260"
+                                  SelectionChanged="CollectionCombo_SelectionChanged" AutomationProperties.Name="Collection" />
+
+                        <TextBlock Text="Extra flags" Style="{StaticResource FieldLabel}" Margin="2,18,0,8" />
+                        <ItemsControl x:Name="FlagList" ItemTemplate="{StaticResource FlagRowTemplate}" Focusable="False" />
+                        <ui:Button x:Name="AddFlagButton" Content="Add flag" Icon="Add24" Style="{StaticResource ZeroButtonGhost}" HorizontalAlignment="Left"
+                                   Click="AddFlag_Click" AutomationProperties.Name="Add flag" />
+
+                        <TextBlock Text="These are added on top of your Fast Flags for this game only." Margin="2,12,0,0" FontSize="12" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Macros -->
+                <Border Style="{StaticResource ZeroCardStyle}" Padding="22,18,22,20" Margin="0,16,0,24">
+                    <StackPanel>
+                        <TextBlock Text="Macros" Style="{StaticResource ZeroCardTitleStyle}" />
+
+                        <RadioButton x:Name="UsualMacrosRadio" Content="Use my usual macros" GroupName="ProfileMacroMode" Margin="0,12,0,0"
+                                     Checked="MacroMode_Checked" AutomationProperties.Name="Use my usual macros" />
+                        <RadioButton x:Name="OnlyMacrosRadio" Content="Only these macros" GroupName="ProfileMacroMode" Margin="0,4,0,0"
+                                     Checked="MacroMode_Checked" AutomationProperties.Name="Only these macros" />
+
+                        <StackPanel x:Name="MacroChoice" Margin="28,10,0,0">
+                            <ItemsControl x:Name="MacroList" ItemTemplate="{StaticResource MacroRowTemplate}" Focusable="False" />
+                            <TextBlock x:Name="NoMacrosText" Text="You have no macros yet. Record one in Macro Studio." FontSize="12" Visibility="Collapsed"
+                                       Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</Page>

@@ -20,6 +20,9 @@ namespace ZeroStrap
 
         public LaunchFlag MacroHostFlag             { get; } = new("macrohost");
 
+        /// <summary>With <c>-macrohost</c>: the game profile id whose macros (and only those) the host arms.</summary>
+        public LaunchFlag MacroProfileFlag          { get; } = new("macroprofile");
+
         public LaunchFlag QuietFlag                 { get; } = new("quiet");
 
         public LaunchFlag UninstallFlag             { get; } = new("uninstall");
@@ -27,6 +30,9 @@ namespace ZeroStrap
         public LaunchFlag NoLaunchFlag              { get; } = new("nolaunch");
         
         public LaunchFlag TestModeFlag              { get; } = new("testmode");
+
+        /// <summary>Skip memory Fast Flag injection (and its watchdog) for this launch only.</summary>
+        public LaunchFlag NoMemFlagsFlag            { get; } = new("nomemflags");
 
         public LaunchFlag NoGPUFlag                 { get; } = new("nogpu");
 
