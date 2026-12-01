@@ -6,14 +6,13 @@ namespace ZeroStrap.GameProfiles
     public static class ProfileSummary
     {
         /// <param name="knownMacroIds">The ids of the macros that exist; when given, a deleted macro in the profile is not counted.</param>
-        public static string Describe(GameProfile profile, IReadOnlyCollection<string>? knownMacroIds = null)
+        /// <param name="userCollections">The user's own collections, so a profile pointing at one shows its name.</param>
+        public static string Describe(GameProfile profile, IReadOnlyCollection<string>? knownMacroIds = null, IReadOnlyList<ImportedCollection>? userCollections = null)
         {
             var parts = new List<string>();
 
-            var collection = string.IsNullOrEmpty(profile.CollectionId) ? null : ZeroCollectionCatalog.Find(profile.CollectionId);
-
-            if (collection is not null)
-                parts.Add($"Collection \"{collection.Name}\"");
+            if (ProfileCollectionIds.FindName(profile.CollectionId, userCollections) is { } collectionName)
+                parts.Add($"Collection \"{collectionName}\"");
 
             // only flags that will apply: a name that is not valid is skipped at launch
             int extras = profile.ExtraFlags.Count(f => FastFlags.FastFlagRules.ValidateName(f.Name).IsValid);

@@ -92,8 +92,9 @@
                 </StackPanel>
 
                 <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right">
-                    <ContentControl Style="{StaticResource ZeroStatusChip}" Content="{Binding StatusText}" Tag="{Binding Status}" HorizontalAlignment="Right" />
-                    <ui:ToggleSwitch Style="{StaticResource ZeroToggle}" IsChecked="{Binding Enabled, Mode=OneWay}" HorizontalAlignment="Right" Margin="0,4,0,0"
+                    <ContentControl Style="{StaticResource ZeroStatusChip}" Content="{Binding StatusText}" Tag="{Binding Status}" HorizontalAlignment="Right"
+                                    Visibility="{Binding StatusChipVisibility}" Margin="0,0,0,4" />
+                    <ui:ToggleSwitch Style="{StaticResource ZeroToggle}" IsChecked="{Binding Enabled, Mode=OneWay}" HorizontalAlignment="Right"
                                      Checked="RowToggle_Changed" Unchecked="RowToggle_Changed" AutomationProperties.Name="{Binding Name, StringFormat='Toggle {0}'}" />
                 </StackPanel>
             </Grid>
@@ -218,12 +219,11 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <StackPanel>
-                <TextBlock Text="M O D S   S T U D I O" Style="{StaticResource ZeroEyebrowStyle}" Margin="0,4,0,8" />
-                <TextBlock Text="Your mods, one package at a time" FontSize="{DynamicResource ZeroFontSize30}" FontWeight="{DynamicResource ZeroFontWeightHeading}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
-                <TextBlock Text="Each mod keeps its own files. Turn mods on or off, or remove one, without touching the others." FontSize="{DynamicResource ZeroFontSize14}" Margin="0,6,0,0"
+                <TextBlock Text="Mods" FontSize="{DynamicResource ZeroFontSize30}" FontWeight="{DynamicResource ZeroFontWeightHeading}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                <TextBlock Text="Each mod keeps its own files. Turn one off without touching the others." FontSize="{DynamicResource ZeroFontSize14}" Margin="0,6,0,0"
                            TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
             </StackPanel>
-            <ui:Button x:Name="ImportButton" Grid.Column="1" Content="Import mod" Icon="ArrowDownload24" Style="{StaticResource ZeroButtonPrimary}" VerticalAlignment="Top" Margin="16,2,0,0"
+            <ui:Button x:Name="ImportButton" Grid.Column="1" Content="Import" Icon="ArrowDownload24" Style="{StaticResource ZeroButtonPrimary}" VerticalAlignment="Top" Margin="16,2,0,0"
                        Click="ImportButton_Click" AutomationProperties.Name="Import mod" />
             <Button x:Name="MoreButton" Grid.Column="2" Style="{StaticResource ZeroHeaderIconButton}" VerticalAlignment="Top" Margin="8,2,0,0"
                     Click="MoreButton_Click" ToolTip="More" AutomationProperties.Name="More actions">
@@ -332,7 +332,7 @@
 
                                     <StackPanel Orientation="Horizontal" Margin="0,22,0,0">
                                         <ui:Button x:Name="DetailsToggleButton" Style="{StaticResource ZeroButtonSecondary}" Click="DetailsToggle_Click" />
-                                        <ui:Button x:Name="DetailsRemoveButton" Content="Remove…" Style="{StaticResource ZeroButtonGhost}" Margin="8,0,0,0"
+                                        <ui:Button x:Name="DetailsRemoveButton" Content="Remove" Style="{StaticResource ZeroButtonGhost}" Margin="8,0,0,0"
                                                    Foreground="{DynamicResource ZeroStatusErrorBrush}" Click="DetailsRemove_Click" />
                                     </StackPanel>
                                 </StackPanel>
@@ -358,7 +358,7 @@
             <TabItem x:Name="TabLibrary" Header="Library">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel x:Name="LibraryRoot">
-                        <TextBlock Text="Built-in mods apply when you save (Ctrl + S)." Style="{StaticResource ZeroCaptionStyle}" FontSize="{DynamicResource ZeroFontSize13}" Margin="2,0,0,8" />
+                        <TextBlock Text="Built-in mods are applied automatically." Style="{StaticResource ZeroCaptionStyle}" FontSize="{DynamicResource ZeroFontSize13}" Margin="2,0,0,8" />
 
                         <UniformGrid x:Name="LibraryGrid" Columns="3" Margin="-6,0,-6,0" SizeChanged="LibraryGrid_SizeChanged">
 
@@ -464,7 +464,7 @@
                                         <TextBlock Grid.Column="1" Text="Emoji font" Style="{StaticResource TileTitleStyle}" Margin="12,0,8,0" />
                                         <ContentControl x:Name="EmojiPill" Grid.Column="2" Style="{StaticResource ZeroStatusChip}" Content="Conflict" Tag="Conflict" Visibility="Collapsed" />
                                     </Grid>
-                                    <TextBlock Grid.Row="1" Text="Use another emoji set in Roblox. It is downloaded when you save." Style="{StaticResource TileDescriptionStyle}" />
+                                    <TextBlock Grid.Row="1" Text="Use another emoji set in Roblox. It is downloaded automatically when you turn it on." Style="{StaticResource TileDescriptionStyle}" />
                                     <ComboBox Grid.Row="3" Style="{StaticResource ZeroDropdown}" ItemTemplate="{StaticResource EnumNameTemplate}" Margin="0,12,0,0"
                                               ItemsSource="{Binding EmojiFontTask.Selections, Mode=OneTime}" SelectedItem="{Binding EmojiFontTask.NewState, Mode=TwoWay}"
                                               AutomationProperties.Name="Emoji font" />
@@ -495,7 +495,7 @@
                                         <TextBlock Text="{Binding CustomFontName}" ToolTip="{Binding CustomFontName}" TextTrimming="CharacterEllipsis"
                                                    FontSize="{DynamicResource ZeroFontSize12}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="0,0,0,8"
                                                    Visibility="{Binding DeleteCustomFontVisibility, Mode=OneWay}" />
-                                        <ui:Button Content="Choose…" Icon="DocumentAdd16" Style="{StaticResource ZeroButtonSecondary}" HorizontalAlignment="Left"
+                                        <ui:Button Content="Choose" Icon="DocumentAdd16" Style="{StaticResource ZeroButtonSecondary}" HorizontalAlignment="Left"
                                                    Command="{Binding ManageCustomFontCommand}" Visibility="{Binding ChooseCustomFontVisibility, Mode=OneWay}" />
                                         <ui:Button Content="Remove" Icon="Delete16" Style="{StaticResource ZeroButtonGhost}" HorizontalAlignment="Left"
                                                    Foreground="{DynamicResource ZeroStatusErrorBrush}"
@@ -583,8 +583,8 @@
                             <TextBlock Text="Drop a .zip or a folder here" Style="{StaticResource ZeroCardTitleStyle}" HorizontalAlignment="Center" Margin="0,16,0,0" />
                             <TextBlock Text="or pick one from your computer" Style="{StaticResource ZeroCaptionStyle}" FontSize="{DynamicResource ZeroFontSize13}" HorizontalAlignment="Center" Margin="0,4,0,0" />
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,20,0,0">
-                                <ui:Button x:Name="ChooseZipButton" Content="Choose zip…" Icon="FolderZip24" Style="{StaticResource ZeroButtonSecondary}" Click="ChooseZip_Click" AutomationProperties.Name="Choose zip" />
-                                <ui:Button x:Name="ChooseFolderButton" Content="Choose folder…" Icon="Folder24" Style="{StaticResource ZeroButtonSecondary}" Margin="8,0,0,0" Click="ChooseFolder_Click" AutomationProperties.Name="Choose folder" />
+                                <ui:Button x:Name="ChooseZipButton" Content="Choose zip" Icon="FolderZip24" Style="{StaticResource ZeroButtonSecondary}" Click="ChooseZip_Click" AutomationProperties.Name="Choose zip" />
+                                <ui:Button x:Name="ChooseFolderButton" Content="Choose folder" Icon="Folder24" Style="{StaticResource ZeroButtonSecondary}" Margin="8,0,0,0" Click="ChooseFolder_Click" AutomationProperties.Name="Choose folder" />
                             </StackPanel>
                             <TextBlock x:Name="ImportChooseError" Style="{StaticResource ZeroCaptionStyle}" Foreground="{DynamicResource ZeroStatusErrorBrush}" TextWrapping="Wrap"
                                        TextAlignment="Center" Margin="0,16,0,0" Visibility="Collapsed" />

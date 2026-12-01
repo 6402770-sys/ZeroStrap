@@ -874,7 +874,7 @@ namespace ZeroStrap.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Open Macro Studio.
+        ///   Looks up a localized string similar to Open ZeroStrap.
         /// </summary>
         public static string ContextMenu_Macros_OpenStudio {
             get {
@@ -5340,6 +5340,51 @@ namespace ZeroStrap.Resources {
         public static string Dialog_LaunchFailure_Restore_Failed {
             get {
                 return ResourceManager.GetString("Dialog.LaunchFailure.Restore.Failed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Import.
+        /// </summary>
+        public static string Menu_FastFlagEditor_Import {
+            get {
+                return ResourceManager.GetString("Menu.FastFlagEditor.Import", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Export.
+        /// </summary>
+        public static string Menu_FastFlagEditor_Export {
+            get {
+                return ResourceManager.GetString("Menu.FastFlagEditor.Export", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Exported {0} flags..
+        /// </summary>
+        public static string Menu_FastFlagEditor_ExportDone {
+            get {
+                return ResourceManager.GetString("Menu.FastFlagEditor.ExportDone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't export your flags: {0}.
+        /// </summary>
+        public static string Menu_FastFlagEditor_ExportFailed {
+            get {
+                return ResourceManager.GetString("Menu.FastFlagEditor.ExportFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Couldn't read that file: {0}.
+        /// </summary>
+        public static string Menu_FastFlagEditor_ImportReadFailed {
+            get {
+                return ResourceManager.GetString("Menu.FastFlagEditor.ImportReadFailed", resourceCulture);
             }
         }
     }

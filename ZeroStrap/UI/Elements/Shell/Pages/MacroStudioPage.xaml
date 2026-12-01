@@ -1,4 +1,4 @@
-﻿<Page x:Class="ZeroStrap.UI.Elements.Shell.Pages.MacroStudioPage"
+<Page x:Class="ZeroStrap.UI.Elements.Shell.Pages.MacroStudioPage"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -127,8 +127,7 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <StackPanel>
-                <TextBlock Text="M A C R O   S T U D I O" Style="{StaticResource ZeroEyebrowStyle}" Margin="0,4,0,6" />
-                <TextBlock Text="Record it once, run it anytime" FontSize="{DynamicResource ZeroFontSize24}" FontWeight="{DynamicResource ZeroFontWeightHeading}"
+                <TextBlock Text="Macros" FontSize="{DynamicResource ZeroFontSize30}" FontWeight="{DynamicResource ZeroFontWeightHeading}"
                            Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
                 <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
                     <Ellipse x:Name="RecDot" Width="9" Height="9" Margin="0,1,8,0" Visibility="Collapsed" VerticalAlignment="Center"
@@ -144,9 +143,46 @@
                            ToolTip="Plays the selected macro once now, without its shortcut. If it only runs while Roblox is focused, it waits until you switch to Roblox."
                            AutomationProperties.Name="Test macro" />
                 <ui:Button x:Name="StopButton" Content="Stop" Icon="Stop24" Style="{StaticResource ZeroButtonSecondary}" Margin="8,0,0,0" Click="Stop_Click"
-                           IsEnabled="False" AutomationProperties.Name="Stop" />
-                <ui:Button x:Name="StopAllButton" Content="Stop all" Icon="RecordStop24" Style="{StaticResource ZeroButtonSecondary}" Margin="8,0,0,0" Click="StopAll_Click"
-                           IsEnabled="False" AutomationProperties.Name="Stop all macros" />
+                           ToolTip="Stops recording and every playing macro." IsEnabled="False" AutomationProperties.Name="Stop" />
+                <ui:Button x:Name="OptionsButton" Content="Options" Icon="Settings24" Style="{StaticResource ZeroButtonGhost}" Margin="8,0,0,0" Click="Options_Click"
+                           AutomationProperties.Name="Macro options" />
+                <Popup x:Name="OptionsPopup" PlacementTarget="{Binding ElementName=OptionsButton}" Placement="Bottom" VerticalOffset="6" HorizontalOffset="0"
+                       AllowsTransparency="True" StaysOpen="False" PopupAnimation="Fade">
+                    <Border Width="300" Margin="0,0,16,16" Padding="16,14" CornerRadius="{DynamicResource ZeroRadiusSurface}"
+                            Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                            BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="1">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="24" ShadowDepth="6" Opacity="0.45" Color="Black" />
+                        </Border.Effect>
+                        <StackPanel>
+                                <TextBlock x:Name="EmergencyText" Text="Emergency stop: Ctrl+Shift+End" TextWrapping="Wrap" FontSize="{DynamicResource ZeroFontSize12}"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" AutomationProperties.Name="Emergency stop shortcut" />
+                                <TextBox x:Name="EmergencyCapture" Visibility="Collapsed" IsReadOnly="True" IsReadOnlyCaretVisible="False" Margin="0,6,0,0"
+                                         Text="Press the new shortcut…" PreviewKeyDown="EmergencyCapture_PreviewKeyDown" LostKeyboardFocus="EmergencyCapture_LostFocus"
+                                         AutomationProperties.Name="Emergency stop shortcut capture" />
+                                <TextBlock x:Name="EmergencyIssue" Style="{StaticResource ZeroCaptionStyle}" TextWrapping="Wrap" Margin="0,4,0,0" Visibility="Collapsed"
+                                           Foreground="{DynamicResource ZeroStatusErrorBrush}" />
+                                <ui:Button x:Name="ChangeEmergencyButton" Content="Change" Style="{StaticResource ZeroButtonGhostSmall}" HorizontalAlignment="Left" Margin="0,4,0,0"
+                                           Click="ChangeEmergency_Click" AutomationProperties.Name="Change emergency stop shortcut" />
+                                <TextBlock Style="{StaticResource ZeroCaptionStyle}" TextWrapping="Wrap" Margin="0,8,0,0" AutomationProperties.Name="Background macros note"
+                                           Text="Active shortcuts keep working after you close ZeroStrap. Turn them off from the ZeroStrap icon in the notification area." />
+                                <Grid Margin="0,10,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="In-game overlay" FontSize="{DynamicResource ZeroFontSize12}" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                    <ui:ToggleSwitch x:Name="OverlayToggle" Grid.Column="1" Style="{StaticResource ZeroToggle}" Click="OverlayToggle_Click"
+                                                     AutomationProperties.Name="Show in-game overlay" />
+                                </Grid>
+                                <ComboBox x:Name="OverlayCornerCombo" Style="{StaticResource ZeroDropdown}" Margin="0,6,0,0" HorizontalAlignment="Stretch"
+                                          SelectionChanged="OverlayCornerCombo_SelectionChanged" AutomationProperties.Name="Overlay corner" />
+                                <CheckBox x:Name="OverlayRunningOnlyCheck" Content="Only show running macros" Margin="0,6,0,0" FontSize="{DynamicResource ZeroFontSize12}"
+                                          Click="OverlayRunningOnly_Click" AutomationProperties.Name="Only show running macros in the overlay" />
+                            </StackPanel>
+                    </Border>
+                </Popup>
             </StackPanel>
         </Grid>
 
@@ -195,7 +231,6 @@
                     <Grid.RowDefinitions>
                         <RowDefinition Height="*" />
                         <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
                     <ListBox x:Name="MacroList" Style="{StaticResource MacroListStyle}" ItemTemplate="{StaticResource MacroRowTemplate}"
@@ -210,36 +245,6 @@
                                    Click="Import_Click" AutomationProperties.Name="Import macro" />
                     </StackPanel>
 
-                    <Border Grid.Row="2" Margin="0,10,0,0" Padding="4,10,4,2" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}">
-                        <StackPanel>
-                            <TextBlock x:Name="EmergencyText" Text="Emergency stop: Ctrl+Shift+End" TextWrapping="Wrap" FontSize="{DynamicResource ZeroFontSize12}"
-                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" AutomationProperties.Name="Emergency stop shortcut" />
-                            <TextBox x:Name="EmergencyCapture" Visibility="Collapsed" IsReadOnly="True" IsReadOnlyCaretVisible="False" Margin="0,6,0,0"
-                                     Text="Press the new shortcut…" PreviewKeyDown="EmergencyCapture_PreviewKeyDown" LostKeyboardFocus="EmergencyCapture_LostFocus"
-                                     AutomationProperties.Name="Emergency stop shortcut capture" />
-                            <TextBlock x:Name="EmergencyIssue" Style="{StaticResource ZeroCaptionStyle}" TextWrapping="Wrap" Margin="0,4,0,0" Visibility="Collapsed"
-                                       Foreground="{DynamicResource ZeroStatusErrorBrush}" />
-                            <ui:Button x:Name="ChangeEmergencyButton" Content="Change" Style="{StaticResource ZeroButtonGhostSmall}" HorizontalAlignment="Left" Margin="0,4,0,0"
-                                       Click="ChangeEmergency_Click" AutomationProperties.Name="Change emergency stop shortcut" />
-                            <TextBlock Style="{StaticResource ZeroCaptionStyle}" TextWrapping="Wrap" Margin="0,8,0,0" AutomationProperties.Name="Background macros note"
-                                       Text="Active shortcuts keep working after you close ZeroStrap. Turn them off from the ZeroStrap icon in the notification area." />
-
-                            <Grid Margin="0,10,0,0">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="In-game overlay" FontSize="{DynamicResource ZeroFontSize12}" VerticalAlignment="Center"
-                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                                <ui:ToggleSwitch x:Name="OverlayToggle" Grid.Column="1" Style="{StaticResource ZeroToggle}" Click="OverlayToggle_Click"
-                                                 AutomationProperties.Name="Show in-game overlay" />
-                            </Grid>
-                            <ComboBox x:Name="OverlayCornerCombo" Style="{StaticResource ZeroDropdown}" Margin="0,6,0,0" HorizontalAlignment="Stretch"
-                                      SelectionChanged="OverlayCornerCombo_SelectionChanged" AutomationProperties.Name="Overlay corner" />
-                            <CheckBox x:Name="OverlayRunningOnlyCheck" Content="Only show running macros" Margin="0,6,0,0" FontSize="{DynamicResource ZeroFontSize12}"
-                                      Click="OverlayRunningOnly_Click" AutomationProperties.Name="Only show running macros in the overlay" />
-                        </StackPanel>
-                    </Border>
                 </Grid>
             </Border>
 

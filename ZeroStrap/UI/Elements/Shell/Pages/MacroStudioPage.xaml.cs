@@ -418,8 +418,7 @@ namespace ZeroStrap.UI.Elements.Shell.Pages
 
             bool currentRunning = _current is not null && runningIds.Contains(_current.Id);
             RunButton.IsEnabled = !recording && _current is not null && !currentRunning;
-            StopButton.IsEnabled = recording || currentRunning;
-            StopAllButton.IsEnabled = runningIds.Count > 0;
+            StopButton.IsEnabled = recording || runningIds.Count > 0;
         }
 
         private void UpdateEmptyStates()
@@ -463,6 +462,13 @@ namespace ZeroStrap.UI.Elements.Shell.Pages
         {
             _messages.Clear();
             ShowMessages();
+        }
+
+        private void Options_Click(object sender, RoutedEventArgs e)
+        {
+            // right edge of the flyout lines up with the button
+            OptionsPopup.HorizontalOffset = OptionsButton.ActualWidth - 300;
+            OptionsPopup.IsOpen = !OptionsPopup.IsOpen;
         }
 
         private void DismissAutomationNotice_Click(object sender, RoutedEventArgs e)
@@ -1974,6 +1980,7 @@ namespace ZeroStrap.UI.Elements.Shell.Pages
             }
         }
 
+        /// <summary>The one Stop button: ends a recording, else stops every playing macro.</summary>
         private async void Stop_Click(object sender, RoutedEventArgs e)
         {
             if (_runtime is null)
@@ -1983,28 +1990,8 @@ namespace ZeroStrap.UI.Elements.Shell.Pages
             {
                 if (_runtime.State == MacroRuntimeState.Recording)
                     await MacroStudioService.StopRecordingAsync(_runtime);
-                else if (_current is not null)
-                {
-                    var runtime = _runtime;
-                    string id = _current.Id;
-                    await Task.Run(() => runtime.Stop(id));
-                }
-            }
-            catch (Exception ex)
-            {
-                App.Logger.WriteException(LOG_IDENT, ex);
-                SetMessage("Stop failed: " + ex.Message);
-            }
-        }
-
-        private async void StopAll_Click(object sender, RoutedEventArgs e)
-        {
-            if (_runtime is null)
-                return;
-
-            try
-            {
-                await MacroStudioService.StopAsync(_runtime);
+                else
+                    await MacroStudioService.StopAsync(_runtime);
             }
             catch (Exception ex)
             {

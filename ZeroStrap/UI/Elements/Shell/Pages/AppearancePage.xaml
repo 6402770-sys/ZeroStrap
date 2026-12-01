@@ -17,8 +17,7 @@
 
         <!-- ============================== HEADER ============================== -->
         <StackPanel Grid.Row="0" motion:Motion.Enter="0">
-            <TextBlock Text="A P P E A R A N C E" Style="{StaticResource ZeroEyebrowStyle}" Margin="0,4,0,8" />
-            <TextBlock Text="Make it yours" FontSize="{DynamicResource ZeroFontSize30}" FontWeight="{DynamicResource ZeroFontWeightHeading}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+            <TextBlock Text="Appearance" FontSize="{DynamicResource ZeroFontSize30}" FontWeight="{DynamicResource ZeroFontWeightHeading}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
             <TextBlock Text="Interface themes, motion, and the window Roblox launches with." FontSize="{DynamicResource ZeroFontSize14}" Margin="0,6,0,0"
                        Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
         </StackPanel>

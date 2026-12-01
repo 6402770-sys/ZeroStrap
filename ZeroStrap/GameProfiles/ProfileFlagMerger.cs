@@ -31,20 +31,37 @@ namespace ZeroStrap.GameProfiles
     public static class ProfileFlagMerger
     {
         /// <exception cref="CollectionResolveException">The collection cannot be resolved (it needs the processor count).</exception>
-        public static ProfileMergeResult Merge(IReadOnlyDictionary<string, string> baseFlags, GameProfile profile, int? logicalProcessors)
+        /// <param name="userCollections">The user's own collections; a profile may point at one (see <see cref="ProfileCollectionIds"/>).</param>
+        public static ProfileMergeResult Merge(IReadOnlyDictionary<string, string> baseFlags, GameProfile profile, int? logicalProcessors,
+            IReadOnlyList<ImportedCollection>? userCollections = null)
         {
             var merged = new Dictionary<string, string>(baseFlags, StringComparer.Ordinal);
             bool unknownCollection = false;
 
             if (!string.IsNullOrEmpty(profile.CollectionId))
             {
-                var collection = ZeroCollectionCatalog.Find(profile.CollectionId);
+                var official = profile.CollectionId.StartsWith(ProfileCollectionIds.UserPrefix, StringComparison.Ordinal)
+                    ? null
+                    : ZeroCollectionCatalog.Find(profile.CollectionId);
 
-                if (collection is null)
-                    unknownCollection = true;
-                else
-                    foreach (var (key, value) in CollectionResolver.Resolve(collection.LoadTemplate(), collection.Parameters, logicalProcessors))
+                if (official is not null)
+                {
+                    foreach (var (key, value) in CollectionResolver.Resolve(official.LoadTemplate(), official.Parameters, logicalProcessors))
                         merged[key] = value;
+                }
+                else if (ProfileCollectionIds.FindUser(profile.CollectionId, userCollections) is { } user)
+                {
+                    var parsed = CollectionPayload.Parse(user.PayloadText);
+
+                    // a user collection that no longer reads as a collection is treated like a missing one
+                    if (parsed.Success)
+                        foreach (var (key, value) in CollectionResolver.Resolve(parsed.Entries, Array.Empty<CollectionParameter>(), logicalProcessors))
+                            merged[key] = value;
+                    else
+                        unknownCollection = true;
+                }
+                else
+                    unknownCollection = true;
             }
 
             int skipped = 0;

@@ -1,6 +1,5 @@
 using System;
 using System.ComponentModel;
-using System.Net.NetworkInformation;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -27,7 +26,6 @@ namespace ZeroStrap.UI.Elements.Shell
         public ShellWindow(bool showAlreadyRunningWarning = false)
         {
             _viewModel = new ShellViewModel();
-            _viewModel.RequestSaveNoticeEvent += (_, _) => SettingsSavedSnackbar.Show();
             _viewModel.RequestCloseWindowEvent += (_, _) => Close();
 
             DataContext = _viewModel;
@@ -48,17 +46,71 @@ namespace ZeroStrap.UI.Elements.Shell
             Deactivated += (_, _) => ClosePalette();
             LocationChanged += (_, _) => ClosePalette();
 
-            NetworkChange.NetworkAvailabilityChanged += NetworkChange_NetworkAvailabilityChanged;
-            UpdateNetworkStatus();
-
             LoadState();
-            VersionLabel.Text = $"ZeroStrap v{App.Version}";
+            VersionLabel.Text = $"v{App.Version}";
             ActivityLog.NoteVersion();
             NavigateTo(ShellSection.Overview);
 
             ModsStudioService.SummaryChanged += UpdateModsBadge;
             Loaded += (_, _) => _ = ModsStudioService.RefreshSummaryAsync();
+
+            _autoSaver.StateChanged += ShowSaveState;
+            _autoSaver.FlagsSaved += ShowFlagsSavedToast;
+            _autoSaver.Start();
         }
+
+        #region Autosave
+
+        private readonly AutoSaver _autoSaver = new();
+        private IReadOnlyDictionary<string, string>? _undoSnapshot;
+
+        private void ShowSaveState(AutoSaveState state)
+        {
+            switch (state)
+            {
+                case AutoSaveState.Saving:
+                    SaveStatusIcon.Symbol = SymbolRegular.ArrowSync24;
+                    SaveStatusText.Text = "Saving…";
+                    break;
+                case AutoSaveState.Failed:
+                    SaveStatusIcon.Symbol = SymbolRegular.ErrorCircle24;
+                    SaveStatusText.Text = "Couldn't save";
+                    break;
+                default:
+                    SaveStatusIcon.Symbol = SymbolRegular.Checkmark24;
+                    SaveStatusText.Text = "Saved";
+                    break;
+            }
+        }
+
+        private void ShowFlagsSavedToast(IReadOnlyDictionary<string, string> before)
+        {
+            _undoSnapshot = before;
+            FlagsSavedSnackbar.Show();
+        }
+
+        private void FlagsUndo_Click(object sender, RoutedEventArgs e)
+        {
+            FlagsSavedSnackbar.Hide();
+
+            if (_undoSnapshot is null)
+                return;
+
+            var snapshot = _undoSnapshot;
+            _undoSnapshot = null;
+
+            _autoSaver.UndoFlags(snapshot);
+            RefreshFlagViews();
+        }
+
+        /// <summary>Open Fast Flags views read the store when they are built: rebuild the visible one so it shows the restored flags.</summary>
+        private void RefreshFlagViews()
+        {
+            if (_viewModel.CurrentSection == ShellSection.FastFlags && ContentFrame.Content is FastFlagsSectionPage page)
+                ContentFrame.Navigate(new FastFlagsSectionPage(page.CurrentTab));
+        }
+
+        #endregion
 
         public void LoadState()
         {
@@ -93,13 +145,19 @@ namespace ZeroStrap.UI.Elements.Shell
                 NavigateTo(section);
         }
 
-        public void NavigateTo(ShellSection section, ConfigureTab configureTab = ConfigureTab.FastFlags)
+        public void NavigateTo(ShellSection section, FastFlagsTab flagsTab = FastFlagsTab.Flags, SettingsTab settingsTab = SettingsTab.Launch)
         {
             ClosePalette();
 
-            if (section == _viewModel.CurrentSection && ContentFrame.Content is ConfigurePage current && section == ShellSection.Configure)
+            if (section == _viewModel.CurrentSection && section == ShellSection.FastFlags && ContentFrame.Content is FastFlagsSectionPage flagsPage)
             {
-                current.SelectTab(configureTab);
+                flagsPage.SelectTab(flagsTab);
+                return;
+            }
+
+            if (section == _viewModel.CurrentSection && section == ShellSection.Settings && ContentFrame.Content is SettingsSectionPage settingsPage)
+            {
+                settingsPage.SelectTab(settingsTab);
                 return;
             }
 
@@ -108,13 +166,13 @@ namespace ZeroStrap.UI.Elements.Shell
             {
                 Page page = section switch
                 {
-                    ShellSection.Configure => new ConfigurePage(configureTab),
+                    ShellSection.FastFlags => new FastFlagsSectionPage(flagsTab),
                     ShellSection.GameProfiles => new GameProfilesPage(),
                     ShellSection.ModsStudio => BuildModsStudio(),
                     ShellSection.MacroStudio => new MacroStudioPage(),
                     ShellSection.Appearance => new AppearancePage(),
                     ShellSection.System => new SystemPage(),
-                    ShellSection.About => new AboutPage(),
+                    ShellSection.Settings => new SettingsSectionPage(settingsTab),
                     _ => BuildOverview()
                 };
 
@@ -124,16 +182,13 @@ namespace ZeroStrap.UI.Elements.Shell
                 switch (section)
                 {
                     case ShellSection.Overview: NavOverview.IsChecked = true; break;
-                    case ShellSection.Configure: NavConfigure.IsChecked = true; break;
+                    case ShellSection.FastFlags: NavFastFlags.IsChecked = true; break;
                     case ShellSection.GameProfiles: NavGameProfiles.IsChecked = true; break;
                     case ShellSection.ModsStudio: NavModsStudio.IsChecked = true; break;
                     case ShellSection.MacroStudio: NavMacroStudio.IsChecked = true; break;
                     case ShellSection.Appearance: NavAppearance.IsChecked = true; break;
                     case ShellSection.System: NavSystem.IsChecked = true; break;
-                    case ShellSection.About:
-                        foreach (var nav in new[] { NavOverview, NavConfigure, NavGameProfiles, NavModsStudio, NavMacroStudio, NavAppearance, NavSystem })
-                            nav.IsChecked = false;
-                        break;
+                    case ShellSection.Settings: NavSettings.IsChecked = true; break;
                 }
             }
             finally
@@ -145,7 +200,7 @@ namespace ZeroStrap.UI.Elements.Shell
         private Page BuildOverview()
         {
             var overview = new OverviewPage();
-            overview.NavigationRequested += (_, target) => NavigateTo(target.Section, target.Tab);
+            overview.NavigationRequested += (_, target) => NavigateTo(target.Section, target.FlagsTab, target.SettingsTab);
             return overview;
         }
 
@@ -158,8 +213,6 @@ namespace ZeroStrap.UI.Elements.Shell
             if (ContentFrame.Content is UIElement page)
                 Motion.PageEnter(page);
         }
-
-        private void AboutButton_Click(object sender, RoutedEventArgs e) => NavigateTo(ShellSection.About);
 
         private Page BuildModsStudio()
         {
@@ -185,10 +238,6 @@ namespace ZeroStrap.UI.Elements.Shell
             NavModsBadge.Visibility = conflicts > 0 ? Visibility.Visible : Visibility.Collapsed;
             NavModsBadgeText.Text = conflicts.ToString();
         }
-
-        private void SettingsButton_Click(object sender, RoutedEventArgs e) => NavigateTo(ShellSection.Configure, ConfigureTab.Behaviour);
-
-        private void SearchButton_Click(object sender, RoutedEventArgs e) => FocusPalette();
 
         #endregion
 
@@ -242,23 +291,6 @@ namespace ZeroStrap.UI.Elements.Shell
 
         #endregion
 
-        #region Network status
-
-        private void NetworkChange_NetworkAvailabilityChanged(object? sender, NetworkAvailabilityEventArgs e) =>
-            Dispatcher.BeginInvoke(UpdateNetworkStatus);
-
-        private void UpdateNetworkStatus()
-        {
-            bool online;
-            try { online = NetworkInterface.GetIsNetworkAvailable(); }
-            catch { online = true; }
-
-            NetworkText.Text = online ? "Connected" : "Offline";
-            NetworkDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, online ? "ZeroStatusHealthyBrush" : "ZeroStatusErrorBrush");
-        }
-
-        #endregion
-
         #region Command palette
 
         public class PaletteCommand
@@ -275,27 +307,27 @@ namespace ZeroStrap.UI.Elements.Shell
         {
             new() { Title = "Launch Roblox", Hint = "Start the Roblox Player", Group = "Action", Icon = SymbolRegular.Play24,
                     Keywords = new[] { "launch", "play", "start", "roblox", "run" }, Run = LaunchRoblox },
-            new() { Title = "Save changes", Hint = "Write settings and Fast Flags to disk", Group = "Action", Icon = SymbolRegular.Save24,
-                    Keywords = new[] { "save", "apply", "write" }, Run = () => _viewModel.SaveSettingsCommand.Execute(null) },
 
-            new() { Title = "Overview", Hint = "Home dashboard", Group = "Go to", Icon = SymbolRegular.Home24,
+            new() { Title = "Home", Hint = "Dashboard", Group = "Go to", Icon = SymbolRegular.Home24,
                     Keywords = new[] { "overview", "home", "dashboard" }, Run = () => NavigateTo(ShellSection.Overview) },
-            new() { Title = "Fast Flags", Hint = "Configure › Fast Flags", Group = "Go to", Icon = SymbolRegular.Flag24,
-                    Keywords = new[] { "fast flags", "fflags", "flags", "editor", "configure" }, Run = () => NavigateTo(ShellSection.Configure, ConfigureTab.FastFlags) },
-            new() { Title = "Fast Flag Editor", Hint = "Configure › Fast Flags › Editor", Group = "Go to", Icon = SymbolRegular.EditSettings24,
-                    Keywords = new[] { "fast flag editor", "flag editor", "edit flags" }, Run = OpenFastFlagEditor },
+            new() { Title = "Fast Flags", Hint = "Flags, collections, engine settings, catalog", Group = "Go to", Icon = SymbolRegular.Flag24,
+                    Keywords = new[] { "fast flags", "fflags", "flags", "collections", "engine", "catalog" }, Run = () => NavigateTo(ShellSection.FastFlags) },
+            new() { Title = "Fast Flag Editor", Hint = "Fast Flags › Flags", Group = "Go to", Icon = SymbolRegular.EditSettings24,
+                    Keywords = new[] { "fast flag editor", "flag editor", "edit flags" }, Run = () => NavigateTo(ShellSection.FastFlags, FastFlagsTab.Flags) },
             new() { Title = "Game profiles", Hint = "Extra flags and macros per game", Group = "Go to", Icon = SymbolRegular.Games24,
                     Keywords = new[] { "game profiles", "profiles", "per game", "game", "games", "flags per game" }, Run = () => NavigateTo(ShellSection.GameProfiles) },
-            new() { Title = "Mods Studio", Hint ="Turn mods on or off, resolve conflicts, built-in mods", Group = "Go to", Icon = SymbolRegular.PuzzlePiece24,
+            new() { Title = "Mods", Hint ="Turn mods on or off, resolve conflicts, built-in mods", Group = "Go to", Icon = SymbolRegular.PuzzlePiece24,
                     Keywords = new[] { "mods", "mods studio", "modifications", "mod packages", "conflicts", "fonts", "cursor", "emoji", "sounds" }, Run = () => NavigateTo(ShellSection.ModsStudio) },
-            new() { Title = "Macro Studio", Hint = "Record and edit macros", Group = "Go to", Icon = SymbolRegular.Record24,
+            new() { Title = "Macros", Hint = "Record and edit macros", Group = "Go to", Icon = SymbolRegular.Record24,
                     Keywords = new[] { "macro", "macros", "record", "automation", "hotkey" }, Run = () => NavigateTo(ShellSection.MacroStudio) },
-            new() { Title = "Integrations", Hint = "Configure › Integrations", Group = "Go to", Icon = SymbolRegular.PlugConnected24,
-                    Keywords = new[] { "integrations", "discord", "rich presence", "activity" }, Run = () => NavigateTo(ShellSection.Configure, ConfigureTab.Integrations) },
-            new() { Title = "Shortcuts", Hint = "Configure › Shortcuts", Group = "Go to", Icon = SymbolRegular.Keyboard24,
-                    Keywords = new[] { "shortcuts", "desktop", "start menu" }, Run = () => NavigateTo(ShellSection.Configure, ConfigureTab.Shortcuts) },
-            new() { Title = "Behaviour", Hint = "Configure › Behaviour", Group = "Go to", Icon = SymbolRegular.Settings24,
-                    Keywords = new[] { "behaviour", "behavior", "settings", "updates", "channel" }, Run = () => NavigateTo(ShellSection.Configure, ConfigureTab.Behaviour) },
+            new() { Title = "Settings", Hint = "Launch, integrations, shortcuts, about", Group = "Go to", Icon = SymbolRegular.Settings24,
+                    Keywords = new[] { "settings", "preferences", "options" }, Run = () => NavigateTo(ShellSection.Settings) },
+            new() { Title = "Integrations", Hint = "Settings › Integrations", Group = "Go to", Icon = SymbolRegular.PlugConnected24,
+                    Keywords = new[] { "integrations", "discord", "rich presence", "activity" }, Run = () => NavigateTo(ShellSection.Settings, settingsTab: SettingsTab.Integrations) },
+            new() { Title = "Shortcuts", Hint = "Settings › Shortcuts", Group = "Go to", Icon = SymbolRegular.Keyboard24,
+                    Keywords = new[] { "shortcuts", "desktop", "start menu" }, Run = () => NavigateTo(ShellSection.Settings, settingsTab: SettingsTab.Shortcuts) },
+            new() { Title = "Launch", Hint = "Settings › Launch", Group = "Go to", Icon = SymbolRegular.PlaySettings20,
+                    Keywords = new[] { "launch", "behaviour", "behavior", "updates", "channel" }, Run = () => NavigateTo(ShellSection.Settings, settingsTab: SettingsTab.Launch) },
             new() { Title = "Appearance", Hint = "Themes and launcher window style", Group = "Go to", Icon = SymbolRegular.Color24,
                     Keywords = new[] { "appearance", "theme", "themes", "style", "look", "ui", "custom themes" }, Run = () => NavigateTo(ShellSection.Appearance) },
             new() { Title = "System", Hint = "Diagnostics, logs, backups, repair", Group = "Go to", Icon = SymbolRegular.Pulse24,
@@ -312,21 +344,9 @@ namespace ZeroStrap.UI.Elements.Shell
                     Keywords = new[] { "logs", "log folder" }, Run = () => Utilities.ShellExecute(Paths.Logs) },
             new() { Title = "Open install folder", Hint = Paths.Base, Group = "System", Icon = SymbolRegular.FolderOpen24,
                     Keywords = new[] { "folder", "install", "directory" }, Run = () => Utilities.ShellExecute(Paths.Base) },
-            new() { Title = "About ZeroStrap", Hint = "Version, licenses and links", Group = "Help", Icon = SymbolRegular.Info24,
-                    Keywords = new[] { "about", "version", "license", "licenses", "credits", "translators", "build" }, Run = () => NavigateTo(ShellSection.About) },
+            new() { Title = "About ZeroStrap", Hint = "Settings › About", Group = "Help", Icon = SymbolRegular.Info24,
+                    Keywords = new[] { "about", "version", "license", "licenses", "credits", "translators", "build" }, Run = () => NavigateTo(ShellSection.Settings, settingsTab: SettingsTab.About) },
         };
-
-        private void OpenFastFlagEditor()
-        {
-            NavigateTo(ShellSection.Configure, ConfigureTab.FastFlags);
-
-            // a fresh ConfigurePage becomes the frame's content asynchronously; wait until it is there
-            Dispatcher.BeginInvoke(() =>
-            {
-                if (ContentFrame.Content is ConfigurePage configure)
-                    configure.OpenFastFlagEditor();
-            }, System.Windows.Threading.DispatcherPriority.Loaded);
-        }
 
         private void LaunchRoblox()
         {
@@ -482,7 +502,7 @@ namespace ZeroStrap.UI.Elements.Shell
             }
             else if (e.Key == Key.S)
             {
-                _viewModel.SaveSettingsCommand.Execute(null);
+                _autoSaver.Flush();
                 e.Handled = true;
             }
         }
@@ -491,17 +511,9 @@ namespace ZeroStrap.UI.Elements.Shell
 
         private void WpfUiWindow_Closing(object sender, CancelEventArgs e)
         {
-            if (App.FastFlags.Changed || App.PendingSettingTasks.Any())
-            {
-                var result = Frontend.ShowMessageBox(Strings.Menu_UnsavedChanges, MessageBoxImage.Warning, MessageBoxButton.YesNo);
-                if (result != MessageBoxResult.Yes)
-                {
-                    e.Cancel = true;
-                    return;
-                }
-            }
-
-            NetworkChange.NetworkAvailabilityChanged -= NetworkChange_NetworkAvailabilityChanged;
+            // nothing is left unsaved: write whatever the autosave timer has not picked up yet
+            _autoSaver.Flush();
+            _autoSaver.Stop();
 
             if (WindowState == System.Windows.WindowState.Normal)
             {

@@ -1195,7 +1195,7 @@ namespace ZeroStrap.UI.Elements.Shell.Pages
 
         private void AnimationsToggle_Click(object sender, RoutedEventArgs e)
         {
-            // Saved with the rest of the settings (Ctrl + S); takes effect immediately in this session.
+            // Saved automatically with the rest of the settings; takes effect immediately in this session.
             App.Settings.Prop.ReduceMotion = AnimationsToggle.IsChecked != true;
             UpdateMotionEnabled();
             Motion.NotifyChanged();

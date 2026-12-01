@@ -1571,7 +1571,8 @@ namespace ZeroStrap
                     baseFlags,
                     new GameProfiles.ProfileMatcher(store, new GameProfiles.RobloxGameLookup(), log: message => App.Logger.WriteLine(LOG_IDENT, message)),
                     FastFlagCollections.LogicalProcessorDetector.Detect().Count,
-                    message => App.Logger.WriteLine(LOG_IDENT, message));
+                    message => App.Logger.WriteLine(LOG_IDENT, message),
+                    App.FastFlagCollections.Prop.Collections);
 
                 if (plan is null)
                     return;

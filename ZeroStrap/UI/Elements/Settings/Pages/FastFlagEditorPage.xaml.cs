@@ -4,11 +4,14 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Threading;
 
+using Microsoft.Win32;
+
 using Wpf.Ui.Mvvm.Contracts;
 
 using ZeroStrap.FastFlags;
 using ZeroStrap.UI.Elements.Dialogs;
 using ZeroStrap.UI.ViewModels.Settings;
+using ZeroStrap.Utility;
 
 namespace ZeroStrap.UI.Elements.Settings.Pages
 {
@@ -192,7 +195,7 @@ namespace ZeroStrap.UI.Elements.Settings.Pages
 
             EmptyTitle.Text = noFlagsAtAll ? "No flags configured yet" : "No flags match your search";
             EmptyBody.Text = noFlagsAtAll
-                ? "Add a flag, or apply a collection from the Fast Flags page."
+                ? "Add a flag, or apply a collection from the Collections tab."
                 : "Try a different name or clear the filters.";
             EmptyAddButton.Visibility = noFlagsAtAll ? Visibility.Visible : Visibility.Collapsed;
             EmptyState.Visibility = Visibility.Visible;
@@ -682,6 +685,18 @@ namespace ZeroStrap.UI.Elements.Settings.Pages
         /// <summary>Puts keyboard focus on Back (used when the workspace opens).</summary>
         public void FocusBackButton() => BackButton.Focus();
 
+        /// <summary>
+        /// Hosted as the Flags tab of the shell's Fast Flags section: that section supplies the title, navigation
+        /// and Catalog tab, so the header (with Back) and the editor's own tab strip are hidden.
+        /// </summary>
+        public void UseHostedLayout()
+        {
+            HeaderGrid.Visibility = Visibility.Collapsed;
+            CatalogTab.Visibility = Visibility.Collapsed;
+            WorkspaceTabs.Style = (Style)FindResource("HostedTabControlStyle");
+            WorkspaceTabs.SelectedIndex = 0;
+        }
+
         private void BackButton_Click(object sender, RoutedEventArgs e)
         {
             if (Window.GetWindow(this) is INavigationWindow window)
@@ -758,9 +773,54 @@ namespace ZeroStrap.UI.Elements.Settings.Pages
 
         private void ExportJSONButton_Click(object sender, RoutedEventArgs e)
         {
-            string json = JsonSerializer.Serialize(App.FastFlags.Prop, new JsonSerializerOptions { WriteIndented = true });
-            Clipboard.SetDataObject(json);
-            Frontend.ShowMessageBox(Strings.Menu_FastFlagEditor_JsonCopiedToClipboard, MessageBoxImage.Information);
+            var dialog = new SaveFileDialog
+            {
+                Filter = "JSON (*.json)|*.json",
+                FileName = "ZeroStrap-flags.json",
+                DefaultExt = ".json",
+                AddExtension = true
+            };
+
+            if (dialog.ShowDialog(Window.GetWindow(this)) != true)
+                return;
+
+            try
+            {
+                var flags = App.FastFlags.Prop.Select(kv => new KeyValuePair<string, string>(kv.Key, kv.Value?.ToString() ?? "")).ToList();
+
+                File.WriteAllText(dialog.FileName, FlagJsonFile.Serialize(flags), new UTF8Encoding(false));
+                Frontend.ShowMessageBox(string.Format(Strings.Menu_FastFlagEditor_ExportDone, flags.Count), MessageBoxImage.Information);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Frontend.ShowMessageBox(string.Format(Strings.Menu_FastFlagEditor_ExportFailed, ex.Message), MessageBoxImage.Error);
+            }
+        }
+
+        private void ImportFileButton_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new OpenFileDialog
+            {
+                Filter = "JSON (*.json)|*.json",
+                CheckFileExists = true
+            };
+
+            if (dialog.ShowDialog(Window.GetWindow(this)) != true)
+                return;
+
+            string json;
+
+            try
+            {
+                json = File.ReadAllText(dialog.FileName);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Frontend.ShowMessageBox(string.Format(Strings.Menu_FastFlagEditor_ImportReadFailed, ex.Message), MessageBoxImage.Error);
+                return;
+            }
+
+            ImportJSON(json);
         }
     }
 }

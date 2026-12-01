@@ -124,9 +124,10 @@
             </Grid>
         </Button>
 
+        <StackPanel x:Name="EngineSection">
         <!-- ============================== ENGINE SETTINGS ============================== -->
-        <TextBlock Text="Engine settings" Style="{StaticResource ZeroSectionTitleStyle}" Margin="{DynamicResource ZeroSectionMargin}" />
-        <TextBlock Text="Rendering options on Roblox's allowlist." Style="{StaticResource ZeroCaptionStyle}" Margin="0,4,0,14" />
+        <TextBlock x:Name="EngineTitle" Text="Engine settings" Style="{StaticResource ZeroSectionTitleStyle}" Margin="{DynamicResource ZeroSectionMargin}" />
+        <TextBlock x:Name="EngineDescription" Text="Rendering options on Roblox's allowlist." Style="{StaticResource ZeroCaptionStyle}" Margin="0,4,0,14" />
 
         <!--  Anti-aliasing  -->
         <Border Style="{StaticResource ZeroSettingCardStyle}">
@@ -220,9 +221,11 @@
         </Border>
 
         <TextBlock Text="Direct3D exclusive fullscreen with Alt + Enter is enabled by default." Style="{StaticResource ZeroCaptionStyle}" Margin="2,2,0,0" />
+        </StackPanel>
 
+        <StackPanel x:Name="CollectionsSection">
         <!-- ============================== ZERO FASTFLAGS ============================== -->
-        <TextBlock Text="Zero FastFlags" Style="{StaticResource ZeroSectionTitleStyle}" Margin="{DynamicResource ZeroSectionMargin}" />
+        <TextBlock x:Name="CollectionsTitle" Text="Zero FastFlags" Style="{StaticResource ZeroSectionTitleStyle}" Margin="{DynamicResource ZeroSectionMargin}" />
         <TextBlock Text="Official collections by ZeroStrap. Applying one replaces your current Fast Flags." Style="{StaticResource ZeroCaptionStyle}" Margin="0,4,0,14" />
 
         <StackPanel x:Name="UndoPanel" Orientation="Horizontal" Margin="0,0,0,12" Visibility="Collapsed">
@@ -243,7 +246,7 @@
                 <TextBlock Text="My collections" Style="{StaticResource ZeroSectionTitleStyle}" />
                 <TextBlock Text="Imported JSON collections. ZeroStrap keeps each file exactly as imported." Style="{StaticResource ZeroCaptionStyle}" Margin="0,4,0,0" />
             </StackPanel>
-            <ui:Button Grid.Column="1" Content="Import JSON&#8230;" Style="{StaticResource ZeroButtonSecondary}" Margin="16,0,0,0" VerticalAlignment="Center"
+            <ui:Button Grid.Column="1" Content="Import" Style="{StaticResource ZeroButtonSecondary}" Margin="16,0,0,0" VerticalAlignment="Center"
                        Click="CollectionImport_Click" AutomationProperties.Name="Import JSON collection" />
         </Grid>
 
@@ -254,7 +257,9 @@
                    Style="{StaticResource ZeroCaptionStyle}" Margin="0,14,0,0" Visibility="Collapsed" />
 
         <ItemsControl x:Name="MyCollectionsList" ItemTemplate="{StaticResource ImportedCollectionTemplate}" Margin="0,14,0,0" Focusable="False" />
+        </StackPanel>
 
+        <StackPanel x:Name="AdvancedSection">
         <!-- ============================== ADVANCED ============================== -->
         <TextBlock Text="Advanced" Style="{StaticResource ZeroSectionTitleStyle}" Margin="{DynamicResource ZeroSectionMargin}" />
         <TextBlock Text="How ZeroStrap applies your flags to Roblox." Style="{StaticResource ZeroCaptionStyle}" Margin="0,4,0,14" />
@@ -317,12 +322,13 @@
                 </Grid.ColumnDefinitions>
                 <StackPanel Grid.Column="0" VerticalAlignment="Center">
                     <TextBlock Text="{x:Static resources:Strings.Menu_FastFlags_Reset_Title}" Style="{StaticResource ZeroCardTitleStyle}" />
-                    <TextBlock Text="Clears every configured flag when you save. Turn it off again to restore them." Style="{StaticResource ZeroCaptionStyle}" Margin="0,3,0,0" />
+                    <TextBlock Text="Clears every configured flag. Turn it off again to restore them." Style="{StaticResource ZeroCaptionStyle}" Margin="0,3,0,0" />
                 </StackPanel>
                 <ui:ToggleSwitch Grid.Column="1" Style="{StaticResource ZeroToggle}" Margin="16,0,0,0" VerticalAlignment="Center"
                                  IsChecked="{Binding ResetConfiguration, Mode=TwoWay}"
                                  AutomationProperties.Name="{x:Static resources:Strings.Menu_FastFlags_Reset_Title}" />
             </Grid>
         </Border>
+        </StackPanel>
     </StackPanel>
 </ui:UiPage>

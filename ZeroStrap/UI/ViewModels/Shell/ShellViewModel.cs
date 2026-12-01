@@ -3,28 +3,37 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace ZeroStrap.UI.ViewModels.Shell
 {
-    /// <summary>A section plus, for Configure, which tab to open.</summary>
-    public readonly record struct ShellTarget(ShellSection Section, ConfigureTab Tab = ConfigureTab.FastFlags);
+    /// <summary>A section plus, for Fast Flags and Settings, which tab or item to open.</summary>
+    public readonly record struct ShellTarget(ShellSection Section, FastFlagsTab FlagsTab = FastFlagsTab.Flags, SettingsTab SettingsTab = SettingsTab.Launch);
 
     public enum ShellSection
     {
         Overview,
-        Configure,
+        FastFlags,
         GameProfiles,
         ModsStudio,
         MacroStudio,
         Appearance,
         System,
-        About
+        Settings
     }
 
-    /// <summary>Tabs of the Configure page, addressed by name rather than position.</summary>
-    public enum ConfigureTab
+    /// <summary>Tabs of the Fast Flags section, addressed by name rather than position.</summary>
+    public enum FastFlagsTab
     {
-        FastFlags,
+        Flags,
+        Collections,
+        Engine,
+        Catalog
+    }
+
+    /// <summary>Items of the Settings section's left list.</summary>
+    public enum SettingsTab
+    {
+        Launch,
         Integrations,
         Shortcuts,
-        Behaviour
+        About
     }
 
     public partial class ShellViewModel : ObservableObject
@@ -35,28 +44,10 @@ namespace ZeroStrap.UI.ViewModels.Shell
         [ObservableProperty]
         private string _searchText = string.Empty;
 
-        public event EventHandler? RequestSaveNoticeEvent;
         public event EventHandler? RequestCloseWindowEvent;
 
-        public IRelayCommand SaveSettingsCommand => new RelayCommand(SaveSettings);
         public IRelayCommand CloseWindowCommand => new RelayCommand(() => RequestCloseWindowEvent?.Invoke(this, EventArgs.Empty));
         public IRelayCommand OpenAboutCommand => new RelayCommand(OpenAbout);
-
-        private void SaveSettings()
-        {
-            App.FastFlags.Save();
-            App.Settings.Save();
-            App.State.Save();
-
-            foreach (var task in App.PendingSettingTasks.Values)
-                task.Execute();
-
-            App.PendingSettingTasks.Clear();
-
-            UI.Utility.ActivityLog.Record(UI.Utility.ActivityType.Configuration, "Configuration saved", "Settings and Fast Flags written to disk");
-
-            RequestSaveNoticeEvent?.Invoke(this, EventArgs.Empty);
-        }
 
         private void OpenAbout()
         {

@@ -1,3 +1,5 @@
+using ZeroStrap.UI.ViewModels.Shell;
+
 namespace ZeroStrap.GameProfiles
 {
     /// <summary>
@@ -44,6 +46,55 @@ namespace ZeroStrap.GameProfiles
             }
 
             return places;
+        }
+
+        /// <summary>Every session of the newest logs with its start and (when known) length, newest log first. Never throws.</summary>
+        public static List<GameSession> ScanSessions(string logDirectory, int maxFiles = 15)
+        {
+            var sessions = new List<GameSession>();
+
+            try
+            {
+                if (!Directory.Exists(logDirectory))
+                    return sessions;
+
+                var files = new DirectoryInfo(logDirectory)
+                    .EnumerateFiles("*.log")
+                    .OrderByDescending(f => f.LastWriteTimeUtc)
+                    .Take(maxFiles)
+                    .ToList();
+
+                foreach (var file in files)
+                {
+                    try
+                    {
+                        using var stream = new FileStream(file.FullName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                        using var reader = new StreamReader(stream);
+
+                        sessions.AddRange(HomeLogic.ParseSessions(ReadLines(reader), file.LastWriteTime));
+                    }
+                    catch (Exception)
+                    {
+                        // one unreadable log just means fewer entries
+                    }
+                }
+            }
+            catch (Exception)
+            {
+            }
+
+            return sessions;
+        }
+
+        private static IEnumerable<string> ReadLines(StreamReader reader)
+        {
+            string? line;
+
+            while ((line = reader.ReadLine()) is not null)
+            {
+                if (line.Contains(JoiningMarker, StringComparison.Ordinal) || line.Contains("Time to disconnect replication data:", StringComparison.Ordinal))
+                    yield return line;
+            }
         }
 
         /// <summary>The places a log joined, oldest first.</summary>

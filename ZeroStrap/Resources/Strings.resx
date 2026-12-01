@@ -1028,7 +1028,7 @@ Every person here is ranked by their overall pledge.</value>
     <value>No macro shortcut works until you open ZeroStrap or launch Roblox again.</value>
   </data>
   <data name="ContextMenu.Macros.OpenStudio" xml:space="preserve">
-    <value>Open Macro Studio</value>
+    <value>Open ZeroStrap</value>
   </data>
   <data name="ContextMenu.GameHistory.Rejoin" xml:space="preserve">
     <value>Rejoin</value>
@@ -1432,7 +1432,7 @@ Defaulting to {1}.</value>
     <value>Roblox's allowlist</value>
   </data>
   <data name="Menu.FastFlagEditor.Notice.End" xml:space="preserve">
-    <value>. EXPERIMENTAL flags are saved, but Roblox Player ignores them (Studio does not). Edits apply after Save and the next Roblox launch. Use with caution.</value>
+    <value>. EXPERIMENTAL flags are saved, but Roblox Player ignores them (Studio does not). Changes are saved automatically and apply the next time Roblox starts. Use with caution.</value>
   </data>
   <data name="Menu.FastFlagEditor.Filter.Scope" xml:space="preserve">
     <value>Where to search</value>
@@ -1553,7 +1553,7 @@ ZeroStrap will save them, but Roblox Player ignores them (Roblox Studio is not r
 Enable experimental flags?</value>
   </data>
   <data name="Menu.FastFlagEditor.Shortcuts.Notice" xml:space="preserve">
-    <value>Shortcuts edit the pending configuration while this window is focused (never while you type). They do not touch a running Roblox: press Save, and Roblox uses the values on its next launch.</value>
+    <value>Shortcuts edit the configuration while this window is focused (never while you type). They do not touch a running Roblox: changes are saved automatically, and Roblox uses the values the next time it starts.</value>
   </data>
   <data name="Menu.FastFlagEditor.Shortcuts.Enabled" xml:space="preserve">
     <value>Shortcuts enabled</value>
@@ -1773,7 +1773,7 @@ Capture the current flags with the camera button, or import a preset file.</valu
     <value>{0} is not on Roblox's Player allowlist. Enable experimental flags (top right) to put it in a preset.</value>
   </data>
   <data name="Menu.FastFlagEditor.Presets.Applied" xml:space="preserve">
-    <value>Applied {0} change(s). They are pending: press Save, then start Roblox to use them.</value>
+    <value>Applied {0} change(s). They are saved automatically, and Roblox uses them the next time it starts.</value>
   </data>
   <data name="Menu.FastFlagEditor.Presets.RevertConfirm" xml:space="preserve">
     <value>Restore the {0} flag(s) changed by "{1}" to their previous values?</value>
@@ -1811,7 +1811,7 @@ Capture the current flags with the camera button, or import a preset file.</valu
     <value>Apply presets</value>
   </data>
   <data name="Dialog.PresetApply.Description" xml:space="preserve">
-    <value>Nothing is written until you press Apply. Afterwards the changes are pending like any other edit: press Save in Settings, then start Roblox. You can revert this apply from the Presets tab.</value>
+    <value>Nothing is written until you press Apply. Afterwards the changes are saved automatically like any other edit, and Roblox uses them the next time it starts. You can revert this apply from the Presets tab.</value>
   </data>
   <data name="Dialog.PresetApply.Conflicts" xml:space="preserve">
     <value>CONFLICTS — CHOOSE A VALUE</value>
@@ -1886,7 +1886,7 @@ Capture the current flags with the camera button, or import a preset file.</valu
     <value> (Could not save catalog metadata: {0})</value>
   </data>
   <data name="FastFlags.Binding.Applied" xml:space="preserve">
-    <value>{0} → {1}. Pending: press Save; Roblox uses it on its next launch.</value>
+    <value>{0} → {1}. Saved automatically; Roblox uses it the next time it starts.</value>
   </data>
   <data name="FastFlags.Binding.NotSet" xml:space="preserve">
     <value>not set</value>
@@ -1977,5 +1977,20 @@ Capture the current flags with the camera button, or import a preset file.</valu
   </data>
   <data name="Dialog.LaunchFailure.Restore.Failed" xml:space="preserve">
     <value>Couldn't restore your flags: {0}</value>
+  </data>
+  <data name="Menu.FastFlagEditor.Import" xml:space="preserve">
+    <value>Import</value>
+  </data>
+  <data name="Menu.FastFlagEditor.Export" xml:space="preserve">
+    <value>Export</value>
+  </data>
+  <data name="Menu.FastFlagEditor.ExportDone" xml:space="preserve">
+    <value>Exported {0} flags.</value>
+  </data>
+  <data name="Menu.FastFlagEditor.ExportFailed" xml:space="preserve">
+    <value>Couldn't export your flags: {0}</value>
+  </data>
+  <data name="Menu.FastFlagEditor.ImportReadFailed" xml:space="preserve">
+    <value>Couldn't read that file: {0}</value>
   </data>
 </root>

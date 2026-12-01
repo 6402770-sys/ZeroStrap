@@ -14,6 +14,23 @@
       Unloaded="Page_Unloaded"
       SizeChanged="Page_SizeChanged">
 
+    <ui:UiPage.Resources>
+        <!--  Used when the editor is hosted by the Fast Flags section: no tab strip, just the selected tab's content.  -->
+        <Style x:Key="HostedTabControlStyle" TargetType="{x:Type TabControl}">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type TabControl}">
+                        <Grid>
+                            <TabPanel IsItemsHost="True" Visibility="Collapsed" />
+                            <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" />
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </ui:UiPage.Resources>
+
     <!--  The editor fills the workspace height: nothing here scrolls except the grid and the details panel.  -->
     <Grid>
         <Grid.RowDefinitions>
@@ -22,7 +39,7 @@
         </Grid.RowDefinitions>
 
         <!--  Header: back, title, one-line description  -->
-        <Grid Grid.Row="0" Margin="0,0,0,18">
+        <Grid x:Name="HeaderGrid" Grid.Row="0" Margin="0,0,0,18">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
@@ -52,7 +69,7 @@
                     <!--  What a saved flag actually does, as one quiet caption line  -->
                     <TextBlock x:Name="NoticeText" Grid.Row="0" Style="{StaticResource ZeroCaptionStyle}" Margin="0,0,0,12">
                         <Run Text="Roblox Player only reads flags on " />
-                        <Hyperlink Command="models:GlobalViewModel.OpenWebpageCommand" CommandParameter="https://devforum.roblox.com/t/allowlist-for-local-client-configuration-via-fast-flags/3966569"><Run Text="Roblox's allowlist" /></Hyperlink><Run Text=". Other flags are saved but ignored by the Player. Edits apply after you save and relaunch Roblox." />
+                        <Hyperlink Command="models:GlobalViewModel.OpenWebpageCommand" CommandParameter="https://devforum.roblox.com/t/allowlist-for-local-client-configuration-via-fast-flags/3966569"><Run Text="Roblox's allowlist" /></Hyperlink><Run Text=". Other flags are saved but ignored by the Player. Changes are saved automatically and apply the next time Roblox starts." />
                     </TextBlock>
 
                     <!--  Toolbar row 1: search + filters  -->
@@ -88,6 +105,8 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" Orientation="Horizontal">
                             <ui:Button Style="{StaticResource ZeroButtonPrimary}" Icon="Add24" Content="Add flag" Click="AddButton_Click" Margin="0,0,8,0" />
+                            <ui:Button Style="{StaticResource ZeroButtonGhost}" Icon="ArrowImport24" Content="{x:Static resources:Strings.Menu_FastFlagEditor_Import}" Click="ImportFileButton_Click" Margin="0,0,8,0" />
+                            <ui:Button Style="{StaticResource ZeroButtonGhost}" Icon="ArrowExportLtr24" Content="{x:Static resources:Strings.Menu_FastFlagEditor_Export}" Click="ExportJSONButton_Click" Margin="0,0,8,0" />
                             <ui:Button ToolTip="{x:Static resources:Strings.Menu_FastFlagEditor_DeleteSelected}" Icon="Delete24" Click="DeleteButton_Click" Margin="0,0,8,0"
                                        BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
                                 <ui:Button.Style>
@@ -102,7 +121,6 @@
                             </ui:Button>
                             <ToggleButton x:Name="TogglePresetsButton" Style="{StaticResource ZeroToolbarToggle}" Content="{x:Static resources:Strings.Menu_FastFlagEditor_ShowPresetFlags}"
                                           Click="ToggleButton_Click" Margin="0,0,8,0" />
-                            <ui:Button Style="{StaticResource ZeroIconButton}" Icon="ArrowExportLtr24" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" ToolTip="{x:Static resources:Strings.Menu_FastFlagEditor_ExportJson}" Click="ExportJSONButton_Click" />
                         </StackPanel>
 
                         <Grid Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
@@ -197,7 +215,7 @@
 
 
             <!--  ================================ CATALOG ================================  -->
-            <TabItem Header="{x:Static resources:Strings.Menu_FastFlagEditor_Tab_Catalog}">
+            <TabItem x:Name="CatalogTab" Header="{x:Static resources:Strings.Menu_FastFlagEditor_Tab_Catalog}">
                 <workspace:CatalogPanel x:Name="CatalogPanel" />
             </TabItem>
         </TabControl>

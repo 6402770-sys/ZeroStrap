@@ -160,8 +160,14 @@
 
                         <TextBlock Text="Extra flags" Style="{StaticResource FieldLabel}" Margin="2,18,0,8" />
                         <ItemsControl x:Name="FlagList" ItemTemplate="{StaticResource FlagRowTemplate}" Focusable="False" />
-                        <ui:Button x:Name="AddFlagButton" Content="Add flag" Icon="Add24" Style="{StaticResource ZeroButtonGhost}" HorizontalAlignment="Left"
-                                   Click="AddFlag_Click" AutomationProperties.Name="Add flag" />
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                            <ui:Button x:Name="AddFlagButton" Content="Add flag" Icon="Add24" Style="{StaticResource ZeroButtonGhost}"
+                                       Click="AddFlag_Click" AutomationProperties.Name="Add flag" />
+                            <ui:Button x:Name="ImportFlagsButton" Content="Import" Icon="ArrowImport24" Style="{StaticResource ZeroButtonGhost}" Margin="8,0,0,0"
+                                       Click="ImportFlags_Click" AutomationProperties.Name="Import flags" />
+                            <ui:Button x:Name="ExportFlagsButton" Content="Export" Icon="ArrowExportLtr24" Style="{StaticResource ZeroButtonGhost}" Margin="8,0,0,0"
+                                       Click="ExportFlags_Click" AutomationProperties.Name="Export flags" />
+                        </StackPanel>
 
                         <TextBlock Text="These are added on top of your Fast Flags for this game only." Margin="2,12,0,0" FontSize="12" TextWrapping="Wrap"
                                    Foreground="{DynamicResource TextFillColorTertiaryBrush}" />

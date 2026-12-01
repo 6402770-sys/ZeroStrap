@@ -125,7 +125,7 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <ui:Button Content="+ New theme" HorizontalAlignment="Stretch" Style="{StaticResource ZeroButtonSecondary}" Click="NewTheme_Click" />
-                        <ui:Button Grid.Column="2" Content="Import…" HorizontalAlignment="Stretch" Style="{StaticResource ZeroButtonGhost}" Click="Import_Click" />
+                        <ui:Button Grid.Column="2" Content="Import" HorizontalAlignment="Stretch" Style="{StaticResource ZeroButtonGhost}" Click="Import_Click" />
                     </Grid>
 
                     <Border Style="{StaticResource ZeroDividerStyle}" Margin="0,16,0,14" />
@@ -176,7 +176,7 @@
                                 <ContextMenu x:Name="MoreMenu" Placement="Bottom" MinWidth="176">
                                     <MenuItem x:Name="MenuRename" Header="Rename" Click="Rename_Click" />
                                     <MenuItem x:Name="MenuDuplicate" Header="Duplicate" Click="Duplicate_Click" />
-                                    <MenuItem x:Name="MenuExport" Header="Export…" Click="Export_Click" />
+                                    <MenuItem x:Name="MenuExport" Header="Export" Click="Export_Click" />
                                     <MenuItem x:Name="MenuRestore" Header="Restore defaults" Click="Restore_Click" />
                                     <Separator x:Name="MenuSeparator" />
                                     <MenuItem x:Name="MenuDelete" Header="Delete" Click="Delete_Click" />
@@ -423,7 +423,7 @@
                                                    Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
                                         <TextBlock x:Name="BackgroundFileCaption" Text="" Style="{StaticResource ZeroCaptionStyle}" Margin="0,3,0,0" />
                                     </StackPanel>
-                                    <ui:Button x:Name="ChooseFileButton" Grid.Column="1" Content="Choose file…" Style="{StaticResource ZeroButtonSecondary}"
+                                    <ui:Button x:Name="ChooseFileButton" Grid.Column="1" Content="Choose file" Style="{StaticResource ZeroButtonSecondary}"
                                                VerticalAlignment="Center" Click="ChooseFile_Click" AutomationProperties.Name="Choose background file" />
                                 </Grid>
 

@@ -5,6 +5,8 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 
+using Microsoft.Win32;
+
 using CommunityToolkit.Mvvm.ComponentModel;
 
 using ZeroStrap.FastFlagCollections;
@@ -12,6 +14,7 @@ using ZeroStrap.FastFlags;
 using ZeroStrap.GameProfiles;
 using ZeroStrap.Macros;
 using ZeroStrap.UI.Elements.Dialogs;
+using ZeroStrap.Utility;
 
 namespace ZeroStrap.UI.Elements.Shell.Pages
 {
@@ -32,6 +35,24 @@ namespace ZeroStrap.UI.Elements.Shell.Pages
         private readonly ObservableCollection<MacroRowVm> _macroRows = new();
         private readonly DispatcherTimer _saveTimer;
 
+        private static readonly object HeaderTag = new();
+
+        private static IReadOnlyList<ImportedCollection> UserCollections
+        {
+            get
+            {
+                try
+                {
+                    return App.FastFlagCollections.Prop.Collections;
+                }
+                catch
+                {
+                    return Array.Empty<ImportedCollection>();
+                }
+            }
+        }
+
+        private ComboBoxItem? _missingItem;
         private HashSet<string>? _knownMacroIds;
         private GameProfile? _editing;
         private bool _loadingEditor;
@@ -57,6 +78,15 @@ namespace ZeroStrap.UI.Elements.Shell.Pages
 
             foreach (var collection in ZeroCollectionCatalog.All)
                 CollectionCombo.Items.Add(new ComboBoxItem { Content = collection.Name, Tag = collection.Id });
+
+            if (UserCollections.Count > 0)
+            {
+                // a header that cannot be picked, then the user's own collections
+                CollectionCombo.Items.Add(new ComboBoxItem { Content = "Your collections", Tag = HeaderTag, IsEnabled = false, FontWeight = FontWeights.SemiBold });
+
+                foreach (var collection in UserCollections)
+                    CollectionCombo.Items.Add(new ComboBoxItem { Content = collection.Name, Tag = ProfileCollectionIds.ForUser(collection.Id) });
+            }
 
             foreach (var profile in _profiles)
                 _rows.Add(NewRow(profile));
@@ -167,7 +197,28 @@ namespace ZeroStrap.UI.Elements.Shell.Pages
                 EditorName.ToolTip = profile.Name;
                 EditorIcon.Background = GameIcons.Get(profile.IconUrl);
 
-                var item = CollectionCombo.Items.OfType<ComboBoxItem>().FirstOrDefault(i => Equals(i.Tag, profile.CollectionId));
+                RemoveMissingItem();
+
+                ComboBoxItem? item = null;
+
+                if (!string.IsNullOrEmpty(profile.CollectionId))
+                {
+                    // an old unprefixed id of one of the user's collections is read as that collection
+                    string tag = ProfileCollectionIds.FindUser(profile.CollectionId, UserCollections) is { } user
+                        ? ProfileCollectionIds.ForUser(user.Id)
+                        : profile.CollectionId;
+
+                    item = CollectionCombo.Items.OfType<ComboBoxItem>().FirstOrDefault(i => i.IsEnabled && Equals(i.Tag, tag));
+
+                    if (item is null)
+                    {
+                        // the collection is gone: keep what the profile has until the user picks something else
+                        item = new ComboBoxItem { Content = "Missing collection", Tag = profile.CollectionId };
+                        CollectionCombo.Items.Add(item);
+                        _missingItem = item;
+                    }
+                }
+
                 CollectionCombo.SelectedItem = item ?? CollectionCombo.Items[0];
 
                 _flagRows.Clear();
@@ -188,7 +239,7 @@ namespace ZeroStrap.UI.Elements.Shell.Pages
                 OnlyMacrosRadio.IsChecked = profile.MacroMode == GameProfileMacroMode.Only;
                 SetMacroListEnabled(profile.MacroMode == GameProfileMacroMode.Only);
 
-                EditorSummary.Text = ProfileSummary.Describe(profile, _knownMacroIds);
+                EditorSummary.Text = ProfileSummary.Describe(profile, _knownMacroIds, UserCollections);
 
                 ListPanel.Visibility = Visibility.Collapsed;
                 EditorPanel.Visibility = Visibility.Visible;
@@ -245,7 +296,137 @@ namespace ZeroStrap.UI.Elements.Shell.Pages
                 return;
 
             _editing.CollectionId = item.Tag as string;
+
+            if (!ReferenceEquals(item, _missingItem))
+            {
+                // leaving the "Missing collection" state for good
+                _loadingEditor = true;
+
+                try
+                {
+                    RemoveMissingItem();
+                }
+                finally
+                {
+                    _loadingEditor = false;
+                }
+            }
+
             Changed();
+        }
+
+        private void RemoveMissingItem()
+        {
+            if (_missingItem is null)
+                return;
+
+            CollectionCombo.Items.Remove(_missingItem);
+            _missingItem = null;
+        }
+
+        // ============================== FLAG FILES ==============================
+
+        private void ExportFlags_Click(object sender, RoutedEventArgs e)
+        {
+            if (_editing is not { } profile)
+                return;
+
+            string name = string.IsNullOrWhiteSpace(profile.Name) ? "game" : profile.Name;
+
+            foreach (char c in Path.GetInvalidFileNameChars())
+                name = name.Replace(c, '_');
+
+            var dialog = new SaveFileDialog
+            {
+                Filter = "JSON (*.json)|*.json",
+                FileName = $"{name}-flags.json",
+                DefaultExt = ".json",
+                AddExtension = true
+            };
+
+            if (dialog.ShowDialog(Window.GetWindow(this)) != true)
+                return;
+
+            try
+            {
+                var flags = profile.ExtraFlags
+                    .Where(f => f is not null && !string.IsNullOrWhiteSpace(f.Name))
+                    .Select(f => new KeyValuePair<string, string>(f.Name, f.Value ?? ""))
+                    .ToList();
+
+                File.WriteAllText(dialog.FileName, FlagJsonFile.Serialize(flags), new UTF8Encoding(false));
+                Frontend.ShowMessageBox($"Exported {flags.Count} flags.", MessageBoxImage.Information);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Frontend.ShowMessageBox($"Couldn't export the flags: {ex.Message}", MessageBoxImage.Error);
+            }
+        }
+
+        private void ImportFlags_Click(object sender, RoutedEventArgs e)
+        {
+            if (_editing is not { } profile)
+                return;
+
+            var dialog = new OpenFileDialog { Filter = "JSON (*.json)|*.json", CheckFileExists = true };
+
+            if (dialog.ShowDialog(Window.GetWindow(this)) != true)
+                return;
+
+            string text;
+
+            try
+            {
+                text = File.ReadAllText(dialog.FileName);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Frontend.ShowMessageBox($"Couldn't read that file: {ex.Message}", MessageBoxImage.Error);
+                return;
+            }
+
+            var parsed = FlagJsonFile.Parse(text);
+            var skipped = new List<string>(parsed.Errors);
+            int imported = 0;
+
+            foreach (var (name, value) in parsed.Flags)
+            {
+                if (!FastFlagRules.ValidateName(name).IsValid)
+                {
+                    skipped.Add(name);
+                    continue;
+                }
+
+                var existing = profile.ExtraFlags.FirstOrDefault(f => f is not null && f.Name == name);
+
+                if (existing is not null)
+                    existing.Value = value;
+                else
+                    profile.ExtraFlags.Add(new ProfileFlag(name, value));
+
+                imported++;
+            }
+
+            // rebuild the rows from the profile
+            _flagRows.Clear();
+
+            foreach (var flag in profile.ExtraFlags)
+                _flagRows.Add(new FlagRowVm(flag, FlagChanged));
+
+            Changed();
+
+            if (imported > 0)
+                FlushSave();
+
+            string message = $"Imported {imported} flags.";
+
+            if (skipped.Count > 0)
+            {
+                string list = string.Join(", ", skipped.Take(10));
+                message += $" Skipped {skipped.Count}: {list}" + (skipped.Count > 10 ? ", ..." : "");
+            }
+
+            Frontend.ShowMessageBox(message, skipped.Count > 0 ? MessageBoxImage.Warning : MessageBoxImage.Information);
         }
 
         private void AddFlag_Click(object sender, RoutedEventArgs e)
@@ -318,7 +499,7 @@ namespace ZeroStrap.UI.Elements.Shell.Pages
             if (_loadingEditor || _editing is null)
                 return;
 
-            EditorSummary.Text = ProfileSummary.Describe(_editing, _knownMacroIds);
+            EditorSummary.Text = ProfileSummary.Describe(_editing, _knownMacroIds, UserCollections);
             MarkDirty();
         }
 
@@ -401,7 +582,7 @@ namespace ZeroStrap.UI.Elements.Shell.Pages
 
             public string Name => string.IsNullOrWhiteSpace(Profile.Name) ? "Unnamed game" : Profile.Name;
 
-            public string Summary => ProfileSummary.Describe(Profile, _known());
+            public string Summary => ProfileSummary.Describe(Profile, _known(), UserCollections);
 
             public bool Enabled => Profile.Enabled;
 

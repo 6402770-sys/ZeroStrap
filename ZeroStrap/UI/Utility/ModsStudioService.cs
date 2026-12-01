@@ -24,6 +24,8 @@ namespace ZeroStrap.UI.Utility
 
         public static int UnresolvedCount { get; private set; }
 
+        public static int EnabledCount { get; private set; }
+
         /// <summary>Raised on the UI thread whenever the summary changed.</summary>
         public static event Action? SummaryChanged;
 
@@ -66,11 +68,14 @@ namespace ZeroStrap.UI.Utility
             int packages = snapshot.Packages.Count;
             int unresolved = ModsStudioLogic.UnresolvedCount(snapshot.Conflicts);
 
-            if (HasSummary && packages == PackageCount && unresolved == UnresolvedCount)
+            int enabled = snapshot.Packages.Count(p => p.Enabled);
+
+            if (HasSummary && packages == PackageCount && unresolved == UnresolvedCount && enabled == EnabledCount)
                 return;
 
             HasSummary = true;
             PackageCount = packages;
+            EnabledCount = enabled;
             UnresolvedCount = unresolved;
             SummaryChanged?.Invoke();
         }

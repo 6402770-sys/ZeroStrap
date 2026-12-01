@@ -49,7 +49,8 @@ namespace ZeroStrap.GameProfiles
             IReadOnlyDictionary<string, string> baseFlags,
             ProfileMatcher matcher,
             int? logicalProcessors,
-            Action<string> log)
+            Action<string> log,
+            IReadOnlyList<FastFlagCollections.ImportedCollection>? userCollections = null)
         {
             try
             {
@@ -67,10 +68,10 @@ namespace ZeroStrap.GameProfiles
                     return null;
                 }
 
-                var merge = ProfileFlagMerger.Merge(baseFlags, profile, logicalProcessors);
+                var merge = ProfileFlagMerger.Merge(baseFlags, profile, logicalProcessors, userCollections);
 
                 if (merge.UnknownCollection)
-                    log($"Game profile '{profile.Name}' names a collection this version does not have, ignoring the collection");
+                    log($"Game profile '{profile.Name}' names a collection that is missing or cannot be read, ignoring the collection");
 
                 if (merge.SkippedInvalid > 0)
                     log($"Game profile '{profile.Name}': {merge.SkippedInvalid} extra flag(s) with an invalid name were ignored");

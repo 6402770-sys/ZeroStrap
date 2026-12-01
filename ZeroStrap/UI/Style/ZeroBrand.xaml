@@ -517,6 +517,9 @@
         <Setter Property="TextElement.FontFamily" Value="{DynamicResource ZeroUIFont}" />
         <Setter Property="TextElement.FontWeight" Value="{DynamicResource ZeroFontWeightBody}" />
         <Setter Property="TextOptions.TextFormattingMode" Value="Ideal" />
+        <!--  Plain 0 in numbers and dates: no slashed-zero feature or contextual zero swaps from the UI font. Inherited by every text element.  -->
+        <Setter Property="Typography.SlashedZero" Value="False" />
+        <Setter Property="Typography.ContextualAlternates" Value="False" />
         <Style.Triggers>
             <DataTrigger Binding="{Binding Source={x:Static SystemParameters.ClientAreaAnimation}}" Value="True">
                 <DataTrigger.EnterActions>
