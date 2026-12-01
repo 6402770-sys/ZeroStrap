@@ -536,30 +536,34 @@
 
                         <Grid Margin="0,14">
                             <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <StackPanel Margin="58,0,16,0" VerticalAlignment="Center">
+                            <Border Style="{StaticResource ZeroIconTileStyle}"><ui:SymbolIcon Symbol="Desktop24" Style="{StaticResource ZeroIconTileGlyphStyle}" /></Border>
+                            <StackPanel Grid.Column="1" Margin="14,0,16,0" VerticalAlignment="Center">
                                 <TextBlock Text="Follow Windows animation setting" FontSize="{DynamicResource ZeroFontSize14}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
                                 <TextBlock Text="Keeps animations off while Windows animation effects are off."
                                            Style="{StaticResource ZeroCaptionStyle}" TextWrapping="Wrap" Margin="0,3,0,0" />
                             </StackPanel>
-                            <ui:ToggleSwitch x:Name="FollowWindowsToggle" Grid.Column="1" Style="{StaticResource ZeroToggle}" Click="FollowWindowsToggle_Click"
+                            <ui:ToggleSwitch x:Name="FollowWindowsToggle" Grid.Column="2" Style="{StaticResource ZeroToggle}" Click="FollowWindowsToggle_Click"
                                              AutomationProperties.Name="Follow Windows animation setting" />
                         </Grid>
                         <Border Style="{StaticResource ZeroDividerStyle}" />
 
                         <Grid Margin="0,14">
                             <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <StackPanel Margin="58,0,16,0" VerticalAlignment="Center">
+                            <Border Style="{StaticResource ZeroIconTileStyle}"><ui:SymbolIcon Symbol="Gauge24" Style="{StaticResource ZeroIconTileGlyphStyle}" /></Border>
+                            <StackPanel Grid.Column="1" Margin="14,0,16,0" VerticalAlignment="Center">
                                 <TextBlock Text="Transition intensity" FontSize="{DynamicResource ZeroFontSize14}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
                                 <TextBlock Text="Subtle travels less and finishes sooner. Needs animations on."
                                            Style="{StaticResource ZeroCaptionStyle}" TextWrapping="Wrap" Margin="0,3,0,0" />
                             </StackPanel>
-                            <ListBox x:Name="IntensityList" Grid.Column="1" Style="{StaticResource ZeroSegmentedList}" VerticalAlignment="Center"
+                            <ListBox x:Name="IntensityList" Grid.Column="2" Style="{StaticResource ZeroSegmentedList}" VerticalAlignment="Center"
                                      SelectionChanged="Intensity_SelectionChanged" AutomationProperties.Name="Transition intensity">
                                 <ListBoxItem Content="Subtle" Tag="Subtle" />
                                 <ListBoxItem Content="Standard" Tag="Standard" />

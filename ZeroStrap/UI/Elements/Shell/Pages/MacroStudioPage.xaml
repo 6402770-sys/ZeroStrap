@@ -127,8 +127,11 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <StackPanel>
-                <TextBlock Text="Macros" FontSize="{DynamicResource ZeroFontSize30}" FontWeight="{DynamicResource ZeroFontWeightHeading}"
-                           Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                <StackPanel Orientation="Horizontal">
+                    <ui:SymbolIcon Symbol="Record24" FontSize="26" Margin="0,0,12,0" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                    <TextBlock Text="Macros" FontSize="{DynamicResource ZeroFontSize30}" FontWeight="{DynamicResource ZeroFontWeightHeading}"
+                           Foreground="{DynamicResource TextFillColorPrimaryBrush}"  VerticalAlignment="Center" />
+                </StackPanel>
                 <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
                     <Ellipse x:Name="RecDot" Width="9" Height="9" Margin="0,1,8,0" Visibility="Collapsed" VerticalAlignment="Center"
                              Fill="{DynamicResource ZeroStatusErrorBrush}" />

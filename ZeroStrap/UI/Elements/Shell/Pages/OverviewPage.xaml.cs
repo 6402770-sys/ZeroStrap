@@ -9,6 +9,8 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 
+using Wpf.Ui.Common;
+
 using ZeroStrap.GameProfiles;
 using ZeroStrap.UI.Utility;
 using ZeroStrap.UI.ViewModels.Shell;
@@ -27,6 +29,9 @@ namespace ZeroStrap.UI.Elements.Shell.Pages
         private int _macrosArmed;
         private int _generation;
         private bool _changesExpanded;
+        private bool _stacked;
+
+        private static string RobloxLogsDirectory => Path.Combine(Paths.LocalAppData, "Roblox", "logs");
 
         public event EventHandler<ShellTarget>? NavigationRequested;
 
@@ -86,21 +91,64 @@ namespace ZeroStrap.UI.Elements.Shell.Pages
 
         private void PopulateChanges()
         {
-            string text = HomeLogic.RecentChangesText(ActivityLog.Entries.Select(e => (e.Title, e.Time)));
-            ChangesRun.Text = text;
-            ChangesLine.Visibility = text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+            var entries = ActivityLog.Entries.Select(e => (e.Title, e.Detail, e.Time, e.Kind)).ToList();
+            var all = HomeLogic.ChangeRows(entries, HomeLogic.ChangesExpanded, DateTime.Now);
+            bool more = all.Count > HomeLogic.ChangesCollapsed;
 
-            if (text.Length == 0)
+            if (!more)
                 _changesExpanded = false;
 
-            ChangesList.ItemsSource = HomeLogic.ChangeRows(ActivityLog.Entries.Select(e => (e.Title, e.Detail, e.Time)), DateTime.Now);
-            ApplyChangesExpanded();
+            ChangesList.ItemsSource = (_changesExpanded ? all : all.Take(HomeLogic.ChangesCollapsed)).Select(r => new ChangeRowVm(r)).ToList();
+            ChangesEmpty.Visibility = all.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            SeeAllLine.Visibility = more ? Visibility.Visible : Visibility.Collapsed;
+            SeeAllRun.Text = HomeLogic.SeeAllLinkText(_changesExpanded);
         }
 
-        private void ApplyChangesExpanded()
+        private void PopulateWeek(List<GameSession> sessions)
         {
-            ChangesList.Visibility = _changesExpanded && ChangesLine.Visibility == Visibility.Visible ? Visibility.Visible : Visibility.Collapsed;
-            SeeAllRun.Text = HomeLogic.SeeAllLinkText(_changesExpanded);
+            var now = DateTime.Now;
+            var week = HomeLogic.WeekSummary(sessions, now);
+            bool any = week.Sessions > 0;
+
+            WeekTotal.Text = HomeLogic.WeekTotalText(week);
+            WeekTotal.SetResourceReference(TextBlock.ForegroundProperty, any ? "TextFillColorPrimaryBrush" : "TextFillColorTertiaryBrush");
+            WeekTotal.FontWeight = any ? FontWeights.SemiBold : FontWeights.Normal;
+            WeekCounts.Text = HomeLogic.WeekCountsText(week);
+            WeekCounts.Visibility = any ? Visibility.Visible : Visibility.Collapsed;
+            MostPlayedTitle.Visibility = any && week.MostPlayed.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            WeekChart.Visibility = any ? Visibility.Visible : Visibility.Collapsed;
+            WeekChart.Days = HomeLogic.DayBuckets(sessions, now);
+
+            var rows = week.MostPlayed.Select(m => new MostPlayedRow(m)).ToList();
+            MostPlayedList.ItemsSource = rows;
+
+            int generation = _generation;
+
+            foreach (var row in rows)
+                _ = ResolveNameAsync(row, generation);
+        }
+
+        private async Task ResolveNameAsync(MostPlayedRow row, int generation)
+        {
+            try
+            {
+                if (!GameCache.TryGetValue(row.PlaceId, out var info))
+                {
+                    var found = await new RobloxGameLookup().GetGameAsync(row.PlaceId);
+
+                    if (found is null)
+                        return;
+
+                    GameCache[row.PlaceId] = info = found;
+                }
+
+                if (generation == _generation)
+                    row.Apply(info);
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteException("OverviewPage::ResolveNameAsync", ex);
+            }
         }
 
         private async Task LoadGamesAsync()
@@ -108,18 +156,19 @@ namespace ZeroStrap.UI.Elements.Shell.Pages
             int generation = ++_generation;
 
             List<GameSession> latest;
+            List<GameSession> all;
             List<GameProfile> profiles;
             int armed;
 
             try
             {
-                (latest, profiles, armed) = await Task.Run(() =>
+                (latest, all, profiles, armed) = await Task.Run(() =>
                 {
-                    string logs = Path.Combine(Paths.LocalAppData, "Roblox", "logs");
-                    var sessions = HomeLogic.LatestPerPlace(RecentGamesScanner.ScanSessions(logs), MaxGames);
+                    var scanned = RecentGamesScanner.ScanSessions(RobloxLogsDirectory);
+                    var sessions = HomeLogic.LatestPerPlace(scanned, MaxGames);
                     var stored = GameProfileStore.Default().LoadAll();
 
-                    return (sessions, stored, MacroBackgroundHost.CountArmed());
+                    return (sessions, scanned, stored, MacroBackgroundHost.CountArmed());
                 });
             }
             catch (Exception ex)
@@ -134,6 +183,7 @@ namespace ZeroStrap.UI.Elements.Shell.Pages
             _profiles = profiles;
             _macrosArmed = armed;
             PopulateChips();
+            PopulateWeek(all);
 
             var now = DateTime.Now;
             _rows.Clear();
@@ -215,7 +265,125 @@ namespace ZeroStrap.UI.Elements.Shell.Pages
         private void SeeAll_Click(object sender, RoutedEventArgs e)
         {
             _changesExpanded = !_changesExpanded;
-            ApplyChangesExpanded();
+            PopulateChanges();
+        }
+
+        /// <summary>Two equal columns; one column when the page is narrower than ~700px.</summary>
+        private void InsightGrid_SizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            bool stacked = e.NewSize.Width < 700;
+
+            if (stacked == _stacked && e.PreviousSize.Width > 0)
+                return;
+
+            _stacked = stacked;
+
+            if (stacked)
+            {
+                Grid.SetColumn(WeekPanel, 0);
+                Grid.SetColumnSpan(WeekPanel, 3);
+                Grid.SetRow(ChangesPanel, 1);
+                Grid.SetColumn(ChangesPanel, 0);
+                Grid.SetColumnSpan(ChangesPanel, 3);
+                ChangesPanel.Margin = new Thickness(0, 24, 0, 0);
+            }
+            else
+            {
+                Grid.SetColumn(WeekPanel, 0);
+                Grid.SetColumnSpan(WeekPanel, 1);
+                Grid.SetRow(ChangesPanel, 0);
+                Grid.SetColumn(ChangesPanel, 2);
+                Grid.SetColumnSpan(ChangesPanel, 1);
+                ChangesPanel.Margin = new Thickness(0);
+            }
+        }
+
+        private void BackUpNow_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                var path = BackupFlow.CreateEngine().Create();
+                ActivityLog.Record(ActivityType.Backup, "Backup saved", Path.GetFileName(path));
+                PopulateChanges();
+
+                Frontend.ShowMessageBox("Backup saved.", MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteException("OverviewPage::BackUpNow_Click", ex);
+                Frontend.ShowMessageBox($"Backup failed: {ex.Message}", MessageBoxImage.Error);
+            }
+        }
+
+        // opening the Import file dialog from here would mean reaching into the Flags editor page; this goes to its tab
+        private void ImportFlags_Click(object sender, RoutedEventArgs e) =>
+            NavigationRequested?.Invoke(this, new ShellTarget(ShellSection.FastFlags, FastFlagsTab.Flags));
+
+        private void RobloxLogs_Click(object sender, RoutedEventArgs e) => OpenFolder(RobloxLogsDirectory, "OverviewPage::RobloxLogs_Click");
+
+        private void ZeroStrapLogs_Click(object sender, RoutedEventArgs e) => OpenFolder(Paths.Logs, "OverviewPage::ZeroStrapLogs_Click");
+
+        private static void OpenFolder(string dir, string context)
+        {
+            try
+            {
+                if (Directory.Exists(dir))
+                    Process.Start(new ProcessStartInfo { FileName = dir, UseShellExecute = true });
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteException(context, ex);
+            }
+        }
+
+        private sealed class ChangeRowVm
+        {
+            public ChangeRowVm(HomeChangeRow row)
+            {
+                When = row.When;
+                Title = row.Title;
+                Detail = row.Detail;
+                Icon = Enum.TryParse<SymbolRegular>(row.IconKey, out var symbol) ? symbol : SymbolRegular.Info24;
+            }
+
+            public string When { get; }
+
+            public string Title { get; }
+
+            public string Detail { get; }
+
+            public SymbolRegular Icon { get; }
+        }
+
+        private sealed class MostPlayedRow : INotifyPropertyChanged
+        {
+            private string _name;
+            private Brush? _icon;
+
+            public MostPlayedRow(HomeMostPlayed played)
+            {
+                PlaceId = played.PlaceId;
+                Duration = HomeLogic.MostPlayedText(played);
+                _name = HomeLogic.PlaceholderName(played.PlaceId);
+            }
+
+            public long PlaceId { get; }
+
+            public string Duration { get; }
+
+            public string Name => _name;
+
+            public Brush? IconBrush => _icon;
+
+            public void Apply(GameInfo info)
+            {
+                _name = info.Name;
+                _icon = GameIcons.Get(info.IconUrl);
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Name)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IconBrush)));
+            }
+
+            public event PropertyChangedEventHandler? PropertyChanged;
         }
 
         private sealed class GameRow : INotifyPropertyChanged

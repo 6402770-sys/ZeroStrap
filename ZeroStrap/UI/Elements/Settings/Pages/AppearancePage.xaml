@@ -13,7 +13,7 @@
       Scrollable="True">
     <StackPanel Margin="0,0,14,14">
 
-        <controls:OptionControl
+        <controls:OptionControl Icon="Globe24"
             Header="{x:Static resources:Strings.Menu_Appearance_Language_Title}"
             Description="{x:Static resources:Strings.Menu_Appearance_Language_Description}">
             <ComboBox Width="200" Padding="10,5,10,5" ItemsSource="{Binding Languages, Mode=OneTime}" Text="{Binding SelectedLanguage, Mode=TwoWay}" />
@@ -109,7 +109,7 @@
             </Grid>
         </ui:CardExpander>
 
-        <controls:OptionControl 
+        <controls:OptionControl Icon="Image24"
             x:Name="IconSelector"
             Header="{x:Static resources:Strings.Menu_Appearance_Icon_Title}" 
             Description="{x:Static resources:Strings.Menu_Appearance_Icon_Description}">

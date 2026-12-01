@@ -141,10 +141,17 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
-                <StackPanel Grid.Row="0" Grid.Column="0">
+                <Grid Grid.Row="0" Grid.Column="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <ui:SymbolIcon Symbol="Grid24" FontSize="20" VerticalAlignment="Top" Margin="0,0,12,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <StackPanel Grid.Column="1">
                     <TextBlock Text="{x:Static resources:Strings.Menu_FastFlags_Presets_MSAA_Title}" Style="{StaticResource ZeroCardTitleStyle}" />
                     <TextBlock Text="Smooths jagged edges. Higher sample counts cost more GPU time." Style="{StaticResource ZeroCaptionStyle}" Margin="0,3,0,0" />
                 </StackPanel>
+                </Grid>
 
                 <ui:Button Grid.Row="0" Grid.Column="1" Content="Reset" Click="MsaaReset_Click" AutomationProperties.Name="Reset anti-aliasing to automatic">
                     <ui:Button.Style>
@@ -178,10 +185,17 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
-                <StackPanel Grid.Row="0" Grid.Column="0">
+                <Grid Grid.Row="0" Grid.Column="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <ui:SymbolIcon Symbol="Image24" FontSize="20" VerticalAlignment="Top" Margin="0,0,12,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <StackPanel Grid.Column="1">
                     <TextBlock Text="{x:Static resources:Strings.Menu_FastFlags_Presets_TextureQuality_Title}" Style="{StaticResource ZeroCardTitleStyle}" />
                     <TextBlock Text="Overrides the texture detail Roblox picks automatically." Style="{StaticResource ZeroCaptionStyle}" Margin="0,3,0,0" />
                 </StackPanel>
+                </Grid>
 
                 <ui:Button Grid.Row="0" Grid.Column="1" Content="Reset" Click="TextureReset_Click" AutomationProperties.Name="Reset texture quality to automatic">
                     <ui:Button.Style>
@@ -210,10 +224,17 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                <Grid Grid.Column="0" VerticalAlignment="Center">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <ui:SymbolIcon Symbol="ScaleFit24" FontSize="20" VerticalAlignment="Top" Margin="0,0,12,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <StackPanel Grid.Column="1">
                     <TextBlock Text="{x:Static resources:Strings.Menu_FastFlags_Presets_FixDisplayScaling_Title}" Style="{StaticResource ZeroCardTitleStyle}" />
                     <TextBlock Text="{x:Static resources:Strings.Menu_FastFlags_Presets_FixDisplayScaling_Description}" Style="{StaticResource ZeroCaptionStyle}" Margin="0,3,0,0" />
                 </StackPanel>
+                </Grid>
                 <ui:ToggleSwitch Grid.Column="1" Style="{StaticResource ZeroToggle}" Margin="16,0,0,0" VerticalAlignment="Center"
                                  IsChecked="{Binding FixDisplayScaling, Mode=TwoWay}"
                                  AutomationProperties.Name="{x:Static resources:Strings.Menu_FastFlags_Presets_FixDisplayScaling_Title}" />
@@ -270,10 +291,17 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                <Grid Grid.Column="0" VerticalAlignment="Center">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <ui:SymbolIcon Symbol="Flag24" FontSize="20" VerticalAlignment="Top" Margin="0,0,12,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <StackPanel Grid.Column="1">
                     <TextBlock Text="{x:Static resources:Strings.Menu_FastFlags_ManagerEnabled_Title}" Style="{StaticResource ZeroCardTitleStyle}" />
                     <TextBlock Text="{x:Static resources:Strings.Menu_FastFlags_ManagerEnabled_Description}" Style="{StaticResource ZeroCaptionStyle}" Margin="0,3,0,0" />
                 </StackPanel>
+                </Grid>
                 <ui:ToggleSwitch Grid.Column="1" Style="{StaticResource ZeroToggle}" Margin="16,0,0,0" VerticalAlignment="Center"
                                  IsChecked="{Binding UseFastFlagManager, Mode=TwoWay}"
                                  AutomationProperties.Name="{x:Static resources:Strings.Menu_FastFlags_ManagerEnabled_Title}" />
@@ -286,11 +314,18 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                <Grid Grid.Column="0" VerticalAlignment="Center">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <ui:SymbolIcon Symbol="DeveloperBoard24" FontSize="20" VerticalAlignment="Top" Margin="0,0,12,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <StackPanel Grid.Column="1">
                     <TextBlock Text="Memory flag injection" Style="{StaticResource ZeroCardTitleStyle}" />
                     <TextBlock Text="Write enabled FFlags directly into the running Roblox process after launch via direct syscalls. Supplements ClientAppSettings.json for runtime-reset flags."
                                Style="{StaticResource ZeroCaptionStyle}" Margin="0,3,0,0" />
                 </StackPanel>
+                </Grid>
                 <ui:ToggleSwitch Grid.Column="1" Style="{StaticResource ZeroToggle}" Margin="16,0,0,0" VerticalAlignment="Center"
                                  IsChecked="{Binding UseMemoryFlagInjection, Mode=TwoWay}"
                                  AutomationProperties.Name="Memory flag injection" />
@@ -303,11 +338,18 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                <Grid Grid.Column="0" VerticalAlignment="Center">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <ui:SymbolIcon Symbol="Eye24" FontSize="20" VerticalAlignment="Top" Margin="0,0,12,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <StackPanel Grid.Column="1">
                     <TextBlock Text="Memory flag watchdog" Style="{StaticResource ZeroCardTitleStyle}" />
                     <TextBlock Text="Keep re-asserting flag values every few seconds while Roblox is running. Requires memory flag injection."
                                Style="{StaticResource ZeroCaptionStyle}" Margin="0,3,0,0" />
                 </StackPanel>
+                </Grid>
                 <ui:ToggleSwitch Grid.Column="1" Style="{StaticResource ZeroToggle}" Margin="16,0,0,0" VerticalAlignment="Center"
                                  IsChecked="{Binding EnableMemoryFlagWatchdog, Mode=TwoWay}"
                                  AutomationProperties.Name="Memory flag watchdog" />
@@ -320,10 +362,17 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                <Grid Grid.Column="0" VerticalAlignment="Center">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <ui:SymbolIcon Symbol="ArrowCounterclockwise24" FontSize="20" VerticalAlignment="Top" Margin="0,0,12,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <StackPanel Grid.Column="1">
                     <TextBlock Text="{x:Static resources:Strings.Menu_FastFlags_Reset_Title}" Style="{StaticResource ZeroCardTitleStyle}" />
                     <TextBlock Text="Clears every configured flag. Turn it off again to restore them." Style="{StaticResource ZeroCaptionStyle}" Margin="0,3,0,0" />
                 </StackPanel>
+                </Grid>
                 <ui:ToggleSwitch Grid.Column="1" Style="{StaticResource ZeroToggle}" Margin="16,0,0,0" VerticalAlignment="Center"
                                  IsChecked="{Binding ResetConfiguration, Mode=TwoWay}"
                                  AutomationProperties.Name="{x:Static resources:Strings.Menu_FastFlags_Reset_Title}" />

@@ -5,6 +5,7 @@
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
       xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
       xmlns:motion="clr-namespace:ZeroStrap.UI.Utility"
+      xmlns:controls="clr-namespace:ZeroStrap.UI.Elements.Controls"
       mc:Ignorable="d"
       d:DesignHeight="760" d:DesignWidth="1030"
       Title="Home">
@@ -55,8 +56,11 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <StackPanel>
-                    <TextBlock Text="Home" FontSize="{DynamicResource ZeroFontSize30}" FontWeight="{DynamicResource ZeroFontWeightHeading}"
-                               Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon Symbol="Home24" FontSize="26" Margin="0,0,12,0" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                        <TextBlock Text="Home" FontSize="{DynamicResource ZeroFontSize30}" FontWeight="{DynamicResource ZeroFontWeightHeading}"
+                               Foreground="{DynamicResource TextFillColorPrimaryBrush}"  VerticalAlignment="Center" />
+                    </StackPanel>
                     <TextBlock x:Name="ClientLine" FontSize="{DynamicResource ZeroFontSize14}" Margin="0,6,0,0" TextTrimming="CharacterEllipsis"
                                Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                 </StackPanel>
@@ -86,31 +90,122 @@
                            Foreground="{DynamicResource TextFillColorTertiaryBrush}" Visibility="Collapsed" />
             </StackPanel>
 
-            <!-- Recent changes -->
-            <TextBlock x:Name="ChangesLine" Margin="0,22,0,0" FontSize="{DynamicResource ZeroFontSize12}" TextWrapping="Wrap" Visibility="Collapsed"
-                       Foreground="{DynamicResource TextFillColorTertiaryBrush}" motion:Motion.Enter="3">
-                <Run x:Name="ChangesRun" /><Run Text=" · " /><Hyperlink Click="SeeAll_Click"><Run x:Name="SeeAllRun" Text="See all" /></Hyperlink>
-            </TextBlock>
-            <ItemsControl x:Name="ChangesList" Margin="0,8,0,0" Focusable="False" Visibility="Collapsed">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <Border Style="{StaticResource ZeroListRowStyle}" Padding="0,8">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="120" />
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="{Binding When}" FontSize="{DynamicResource ZeroFontSize12}" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
-                                <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="{DynamicResource ZeroFontSize13}" Margin="0,0,16,0"
-                                           Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
-                                <TextBlock Grid.Column="2" Text="{Binding Detail}" FontSize="{DynamicResource ZeroFontSize12}" TextWrapping="Wrap"
-                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                            </Grid>
-                        </Border>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
+            <!-- This week + Recent changes -->
+            <Grid x:Name="InsightGrid" Margin="0,26,0,0" SizeChanged="InsightGrid_SizeChanged" motion:Motion.Enter="3">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="24" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <StackPanel x:Name="WeekPanel" Grid.Row="0" Grid.Column="0">
+                    <TextBlock Text="This week" FontSize="{DynamicResource ZeroFontSize14}" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Margin="0,0,0,8" />
+                    <TextBlock x:Name="WeekTotal" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                    <TextBlock x:Name="WeekCounts" FontSize="{DynamicResource ZeroFontSize13}" Margin="0,2,0,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    <controls:WeekBars x:Name="WeekChart" Margin="0,12,0,0" Visibility="Collapsed" />
+                    <TextBlock x:Name="MostPlayedTitle" Text="Most played" FontSize="{DynamicResource ZeroFontSize12}" Margin="0,14,0,2" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                    <ItemsControl x:Name="MostPlayedList" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource ZeroListRowStyle}" Padding="0,6">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid Width="24" Height="24">
+                                            <Border CornerRadius="6" Background="{DynamicResource ControlFillColorTertiaryBrush}"
+                                                    BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1" />
+                                            <Border CornerRadius="6" Background="{Binding IconBrush}" />
+                                        </Grid>
+                                        <TextBlock Grid.Column="1" Text="{Binding Name}" ToolTip="{Binding Name}" TextTrimming="CharacterEllipsis" FontSize="{DynamicResource ZeroFontSize13}"
+                                                   Foreground="{DynamicResource TextFillColorPrimaryBrush}" Margin="10,0,12,0" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="2" Text="{Binding Duration}" FontSize="{DynamicResource ZeroFontSize12}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+                <StackPanel x:Name="ChangesPanel" Grid.Row="0" Grid.Column="2">
+                    <TextBlock Text="Recent changes" FontSize="{DynamicResource ZeroFontSize14}" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Margin="0,0,0,6" />
+                    <ItemsControl x:Name="ChangesList" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource ZeroListRowStyle}" Padding="0,8">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="64" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <ui:SymbolIcon Symbol="{Binding Icon}" FontSize="16" VerticalAlignment="Top" Margin="0,0,10,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                        <TextBlock Grid.Column="1" Text="{Binding When}" FontSize="{DynamicResource ZeroFontSize12}" Foreground="{DynamicResource TextFillColorTertiaryBrush}" VerticalAlignment="Top" Margin="0,2,0,0" />
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="{Binding Title}" FontSize="{DynamicResource ZeroFontSize13}" TextTrimming="CharacterEllipsis"
+                                                       Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                                            <TextBlock Text="{Binding Detail}" FontSize="{DynamicResource ZeroFontSize12}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"
+                                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Detail}" Value="">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock x:Name="ChangesEmpty" Text="Changes you make show up here." FontSize="{DynamicResource ZeroFontSize13}" Margin="0,2,0,0"
+                               Foreground="{DynamicResource TextFillColorTertiaryBrush}" Visibility="Collapsed" />
+                    <TextBlock x:Name="SeeAllLine" FontSize="{DynamicResource ZeroFontSize12}" Margin="0,8,0,0" Visibility="Collapsed">
+                        <Hyperlink Click="SeeAll_Click"><Run x:Name="SeeAllRun" Text="See all" /></Hyperlink>
+                    </TextBlock>
+                </StackPanel>
+            </Grid>
+
+            <!-- Quick actions -->
+            <StackPanel Margin="0,26,0,0" motion:Motion.Enter="4">
+                <TextBlock Text="Quick actions" FontSize="{DynamicResource ZeroFontSize14}" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorPrimaryBrush}" Margin="0,0,0,8" />
+                <WrapPanel>
+                    <ui:Button Style="{StaticResource ZeroButtonGhost}" Margin="0,0,8,8" Click="BackUpNow_Click" AutomationProperties.Name="Back up now">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="Save24" FontSize="16" Margin="0,0,8,0" />
+                            <TextBlock Text="Back up now" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </ui:Button>
+                    <ui:Button Style="{StaticResource ZeroButtonGhost}" Margin="0,0,8,8" Click="ImportFlags_Click" AutomationProperties.Name="Import flags">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="ArrowImport24" FontSize="16" Margin="0,0,8,0" />
+                            <TextBlock Text="Import flags" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </ui:Button>
+                    <ui:Button Style="{StaticResource ZeroButtonGhost}" Margin="0,0,8,8" Click="RobloxLogs_Click" AutomationProperties.Name="Roblox logs">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="FolderOpen24" FontSize="16" Margin="0,0,8,0" />
+                            <TextBlock Text="Roblox logs" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </ui:Button>
+                    <ui:Button Style="{StaticResource ZeroButtonGhost}" Margin="0,0,8,8" Click="ZeroStrapLogs_Click" AutomationProperties.Name="ZeroStrap logs">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="FolderOpen24" FontSize="16" Margin="0,0,8,0" />
+                            <TextBlock Text="ZeroStrap logs" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </ui:Button>
+                </WrapPanel>
+            </StackPanel>
         </StackPanel>
     </ScrollViewer>
 </Page>

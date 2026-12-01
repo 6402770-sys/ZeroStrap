@@ -6,6 +6,7 @@ using System.Linq;
 using Xunit;
 
 using ZeroStrap.GameProfiles;
+using ZeroStrap.UI.Utility;
 using ZeroStrap.UI.ViewModels.Shell;
 
 namespace ZeroStrap.Tests
@@ -148,35 +149,213 @@ namespace ZeroStrap.Tests
         }
 
         [Fact]
-        public void RecentChangesText_TakesThreeNewest_AndIsEmptyWithoutEntries()
-        {
-            var t = new DateTime(2026, 12, 1, 15, 20, 0);
-            var entries = new[] { ("Theme changed", t), ("Backup saved", t.AddMinutes(-78)), ("Roblox launched", t.AddHours(-3)), ("Old", t.AddDays(-1)) };
-
-            Assert.Equal("Recent changes: Theme changed 15:20, Backup saved 14:02, Roblox launched 12:20", HomeLogic.RecentChangesText(entries));
-            Assert.Equal("", HomeLogic.RecentChangesText(Array.Empty<(string, DateTime)>()));
-        }
-
-        [Fact]
         public void SeeAllLinkText_TogglesWithExpanded()
         {
             Assert.Equal("See all", HomeLogic.SeeAllLinkText(false));
-            Assert.Equal("Hide", HomeLogic.SeeAllLinkText(true));
+            Assert.Equal("Show less", HomeLogic.SeeAllLinkText(true));
         }
 
         [Fact]
         public void ChangeRows_NewestFirst_CappedAtMax()
         {
             var now = new DateTime(2026, 12, 1, 18, 0, 0);
-            var entries = Enumerable.Range(0, 40).Select(i => ($"Change {i}", "detail", now.AddMinutes(-i * 5))).Reverse().ToList();
+            var entries = Enumerable.Range(0, 40).Select(i => ($"Change {i}", "detail", now.AddMinutes(-i * 5), ActivityType.Configuration)).Reverse().ToList();
 
-            var rows = HomeLogic.ChangeRows(entries, now);
+            var rows = HomeLogic.ChangeRows(entries, HomeLogic.ChangesExpanded, now);
 
             Assert.Equal(30, rows.Count);
             Assert.Equal("Change 0", rows[0].Title);
-            Assert.Equal("Today, 18:00", rows[0].When);
+            Assert.Equal("18:00", rows[0].When);
             Assert.Equal("Change 29", rows[^1].Title);
             Assert.Equal("detail", rows[0].Detail);
+            Assert.Equal(5, HomeLogic.ChangeRows(entries, HomeLogic.ChangesCollapsed, now).Count);
+        }
+
+        [Fact]
+        public void ChangeRows_SkipsAutosave_AndCollapsesConsecutiveTitles()
+        {
+            var t = new DateTime(2026, 12, 1, 15, 20, 0);
+            var entries = new[]
+            {
+                ("Theme changed", "a", t.AddMinutes(-3), ActivityType.Theme),
+                ("Configuration saved", "", t.AddMinutes(-2), ActivityType.Theme),
+                ("Theme changed", "b", t.AddMinutes(-1), ActivityType.Theme),
+                ("Theme changed", "c", t, ActivityType.Theme),
+                ("Backup saved", "x.zip", t.AddMinutes(-30), ActivityType.Theme),
+                ("Theme changed", "d", t.AddMinutes(-60), ActivityType.Theme),
+            };
+
+            var rows = HomeLogic.ChangeRows(entries, 5, t);
+
+            Assert.Equal(new[] { "Theme changed ×3", "Backup saved", "Theme changed" }, rows.Select(r => r.Title));
+            Assert.Equal("15:20", rows[0].When);
+            Assert.Equal("", rows[0].Detail);
+            Assert.Equal("x.zip", rows[1].Detail);
+        }
+
+        [Fact]
+        public void ChangeRows_DropsLongDetail_AndHandlesEmpty()
+        {
+            var t = new DateTime(2026, 12, 1, 9, 5, 0);
+
+            Assert.Empty(HomeLogic.ChangeRows(Array.Empty<(string, string, DateTime, ActivityType)>(), 5, t));
+            Assert.Equal("", HomeLogic.ChangeRows(new[] { ("Mod added", new string((char)120, 80), t, ActivityType.Configuration) }, 5, t)[0].Detail);
+        }
+
+        [Fact]
+        public void WeekSummary_TimeFromKnownDurations_CountsFromAllSessionsInLastSevenDays()
+        {
+            var now = new DateTime(2026, 12, 1, 18, 0, 0);
+            var sessions = new[]
+            {
+                new GameSession(1, now.AddHours(-2), TimeSpan.FromMinutes(100)),
+                new GameSession(2, now.AddDays(-1), TimeSpan.FromMinutes(60)),
+                new GameSession(1, now.AddDays(-3), TimeSpan.FromMinutes(40)),
+                new GameSession(3, now.AddDays(-2), null),
+                new GameSession(4, now.AddDays(-8), TimeSpan.FromMinutes(500)),
+            };
+
+            var week = HomeLogic.WeekSummary(sessions, now);
+
+            Assert.Equal(TimeSpan.FromMinutes(200), week.Total);
+            Assert.Equal(4, week.Sessions);
+            Assert.Equal(3, week.Games);
+            Assert.Equal(new long[] { 1, 2, 3 }, week.MostPlayed.Select(m => m.PlaceId));
+            Assert.Equal((TimeSpan?)TimeSpan.FromMinutes(140), week.MostPlayed[0].Duration);
+            Assert.Null(week.MostPlayed[2].Duration);
+            Assert.Equal("3 h 20 min", HomeLogic.WeekTotalText(week));
+            Assert.Equal("4 sessions · 3 games · played 4 of 7 days", HomeLogic.WeekCountsText(week));
+        }
+
+        [Fact]
+        public void WeekSummary_EmptyAndTopLimit()
+        {
+            var now = new DateTime(2026, 12, 1, 18, 0, 0);
+            var none = HomeLogic.WeekSummary(Array.Empty<GameSession>(), now);
+
+            Assert.Equal("No games this week", HomeLogic.WeekTotalText(none));
+            Assert.Equal("0 sessions · 0 games · played 0 of 7 days", HomeLogic.WeekCountsText(none));
+
+            var many = Enumerable.Range(1, 5).Select(i => new GameSession(i, now.AddHours(-i), TimeSpan.FromMinutes(10 * i)));
+            var week = HomeLogic.WeekSummary(many, now);
+
+            Assert.Equal(3, week.MostPlayed.Count);
+            Assert.Equal(5, week.MostPlayed[0].PlaceId);
+            Assert.Equal("1 session · 1 game · played 1 of 7 days", HomeLogic.WeekCountsText(HomeLogic.WeekSummary(new[] { new GameSession(9, now.AddHours(-1), TimeSpan.FromMinutes(5)) }, now)));
+        }
+
+        [Fact]
+        public void DayBuckets_SevenDaysOldestFirst_TodayLast_EmptyDaysKept()
+        {
+            var now = new DateTime(2026, 12, 1, 0, 30, 0);
+            var sessions = new[]
+            {
+                new GameSession(1, new DateTime(2026, 12, 1, 0, 0, 0), TimeSpan.FromMinutes(5)),      // local midnight belongs to today
+                new GameSession(1, new DateTime(2026, 11, 30, 23, 59, 59), TimeSpan.FromMinutes(10)), // last second of yesterday
+                new GameSession(2, new DateTime(2026, 11, 30, 12, 0, 0), null),
+                new GameSession(3, new DateTime(2026, 11, 25, 8, 0, 0), TimeSpan.FromMinutes(30)),    // oldest day (now - 6 days)
+                new GameSession(4, new DateTime(2026, 11, 24, 23, 59, 0), TimeSpan.FromMinutes(99)),  // outside
+            };
+
+            var buckets = HomeLogic.DayBuckets(sessions, now);
+
+            Assert.Equal(7, buckets.Count);
+            Assert.Equal(new DateTime(2026, 11, 25), buckets[0].Date);
+            Assert.Equal(new DateTime(2026, 12, 1), buckets[6].Date);
+            Assert.Equal(new[] { 1, 0, 0, 0, 0, 2, 1 }, buckets.Select(b => b.Sessions));
+            Assert.Equal(TimeSpan.FromMinutes(30), buckets[0].KnownTime);
+            Assert.Equal(TimeSpan.FromMinutes(10), buckets[5].KnownTime);
+            Assert.Equal(TimeSpan.FromMinutes(5), buckets[6].KnownTime);
+            Assert.Equal(3, HomeLogic.DaysPlayed(buckets));
+            Assert.Equal(0, HomeLogic.DaysPlayed(HomeLogic.DayBuckets(Array.Empty<GameSession>(), now)));
+        }
+
+        [Fact]
+        public void DayLetterAndTooltip()
+        {
+            var tue = new DateTime(2026, 12, 1);
+
+            Assert.Equal("T", HomeLogic.DayLetter(tue));
+            Assert.Equal("S", HomeLogic.DayLetter(tue.AddDays(5)));
+            Assert.Equal("M", HomeLogic.DayLetter(tue.AddDays(-1)));
+            Assert.Equal("Tue 1 Dec · 4 sessions · 5 min", HomeLogic.DayTooltip(new HomeDayBucket(tue, 4, TimeSpan.FromMinutes(5))));
+            Assert.Equal("Tue 1 Dec · 1 session", HomeLogic.DayTooltip(new HomeDayBucket(tue, 1, TimeSpan.Zero)));
+            Assert.Equal("Tue 1 Dec · No games", HomeLogic.DayTooltip(new HomeDayBucket(tue, 0, TimeSpan.Zero)));
+        }
+
+        [Fact]
+        public void MostPlayed_RankedByKnownTime_ThenSessions_UnknownLast()
+        {
+            var now = new DateTime(2026, 12, 1, 18, 0, 0);
+            var sessions = new[]
+            {
+                new GameSession(10, now.AddHours(-1), TimeSpan.FromMinutes(20)),
+                new GameSession(20, now.AddHours(-2), TimeSpan.FromMinutes(10)),
+                new GameSession(20, now.AddHours(-3), TimeSpan.FromMinutes(10)),   // 20 min in total, ties 5 and 10 on time, wins on sessions
+                new GameSession(30, now.AddHours(-4), null),
+                new GameSession(30, now.AddHours(-5), null),
+                new GameSession(40, now.AddHours(-6), null),                       // fewer sessions than 30
+                new GameSession(5, now.AddHours(-7), TimeSpan.FromMinutes(20)),    // ties 10 on time and sessions, lower id first
+            };
+
+            var week = HomeLogic.WeekSummary(sessions, now, top: 10);
+
+            Assert.Equal(new long[] { 20, 5, 10, 30, 40 }, week.MostPlayed.Select(m => m.PlaceId));
+            Assert.Equal(2, week.MostPlayed[0].Sessions);
+            Assert.Null(week.MostPlayed[3].Duration);
+            Assert.Equal("2 sessions · 20 min", HomeLogic.MostPlayedText(week.MostPlayed[0]));
+            Assert.Equal("1 session", HomeLogic.MostPlayedText(week.MostPlayed[4]));
+        }
+
+        [Theory]
+        [InlineData(ActivityType.Theme, "Theme changed", "Color24")]
+        [InlineData(ActivityType.Launch, "Roblox launched", "Play24")]
+        [InlineData(ActivityType.Update, "Application updated", "ArrowSync24")]
+        [InlineData(ActivityType.Backup, "Backup saved", "Save24")]
+        [InlineData(ActivityType.Backup, "Backup restored", "History24")]
+        [InlineData(ActivityType.Configuration, "Settings imported", "Flag24")]
+        [InlineData(ActivityType.Configuration, "Fast Flags imported", "Flag24")]
+        [InlineData(ActivityType.Configuration, "Flag collection applied", "Flag24")]
+        [InlineData(ActivityType.Configuration, "Game profile saved", "Games24")]
+        [InlineData(ActivityType.Configuration, "Mod added", "PuzzlePiece24")]
+        [InlineData(ActivityType.Configuration, "Macro recorded", "Record24")]
+        [InlineData(ActivityType.Update, "Something else", "ArrowSync24")]
+        public void ChangeIconKey_ByTitleThenType(ActivityType kind, string title, string expected)
+        {
+            Assert.Equal(expected, HomeLogic.ChangeIconKey(kind, title));
+            Assert.True(Enum.TryParse<Wpf.Ui.Common.SymbolRegular>(expected, out _));
+        }
+
+        [Fact]
+        public void ChangeIconKey_UnknownFallsBackToInfo()
+        {
+            Assert.Equal("Info24", HomeLogic.ChangeIconKey((ActivityType)99, "Whatever"));
+        }
+
+        [Fact]
+        public void ChangeTimeText_TodayYesterdayOlder()
+        {
+            var now = new DateTime(2026, 12, 1, 18, 0, 0);
+
+            Assert.Equal("09:05", HomeLogic.ChangeTimeText(new DateTime(2026, 12, 1, 9, 5, 0), now));
+            Assert.Equal("Yesterday", HomeLogic.ChangeTimeText(new DateTime(2026, 11, 30, 23, 59, 0), now));
+            Assert.Equal("28 Nov", HomeLogic.ChangeTimeText(new DateTime(2026, 11, 28, 10, 0, 0), now));
+            Assert.Equal("28 Nov 2025", HomeLogic.ChangeTimeText(new DateTime(2025, 11, 28, 10, 0, 0), now));
+        }
+
+        [Fact]
+        public void ChangeRows_CarryIconAndTimeText()
+        {
+            var now = new DateTime(2026, 12, 1, 18, 0, 0);
+            var rows = HomeLogic.ChangeRows(new[]
+            {
+                ("Roblox launched", "x", now.AddMinutes(-5), ActivityType.Launch),
+                ("Theme changed", "y", now.AddDays(-1), ActivityType.Theme),
+                ("Backup saved", "z", now.AddDays(-4), ActivityType.Backup),
+            }, 5, now);
+
+            Assert.Equal(new[] { "17:55", "Yesterday", "27 Nov" }, rows.Select(r => r.When));
+            Assert.Equal(new[] { "Play24", "Color24", "Save24" }, rows.Select(r => r.IconKey));
         }
 
         [Fact]

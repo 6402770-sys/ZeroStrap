@@ -35,7 +35,10 @@
 
             <!-- ============================== HEADER ============================== -->
             <StackPanel Grid.ColumnSpan="2" motion:Motion.Enter="0">
-                <TextBlock Text="System" FontSize="{DynamicResource ZeroFontSize30}" FontWeight="{DynamicResource ZeroFontWeightHeading}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                <StackPanel Orientation="Horizontal">
+                    <ui:SymbolIcon Symbol="Pulse24" FontSize="26" Margin="0,0,12,0" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                    <TextBlock Text="System" FontSize="{DynamicResource ZeroFontSize30}" FontWeight="{DynamicResource ZeroFontWeightHeading}" Foreground="{DynamicResource TextFillColorPrimaryBrush}"  VerticalAlignment="Center" />
+                </StackPanel>
                 <TextBlock Text="Check the installation, collect logs, back up your configuration and keep ZeroStrap current." FontSize="{DynamicResource ZeroFontSize14}" Margin="0,6,0,0"
                            Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
             </StackPanel>
