@@ -3,6 +3,7 @@ using System.Windows.Interop;
 using Wpf.Ui.Appearance;
 using Wpf.Ui.Controls;
 using ZeroStrap.UI.Theming;
+using ZeroStrap.UI.Utility;
 
 namespace ZeroStrap.UI.Elements.Base
 {
@@ -55,6 +56,8 @@ namespace ZeroStrap.UI.Elements.Base
             }
 
             base.OnSourceInitialized(e);
+
+            TaskbarButtonGuard.Attach(this);
 
             // UiWindow.OnSourceInitialized applies the "None" backdrop via Background.Remove
             BindThemeBackground();

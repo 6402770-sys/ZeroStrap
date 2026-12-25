@@ -6,6 +6,16 @@ Read this first in a new session. Keep it short and factual; update it at each m
 - **Branch:** `zerostrap-expansion` (base `main`). **Released v3.1.0** on 2026-11-01: PR #2 merged into `main` (`1f03d44`), GitHub release `v3.1.0` (Latest) with `ZeroStrap-3.1.0-win-x64.zip` built locally (single-file, framework-dependent). The CI tag `release` job needs Bloxstrap's SignPath secrets and does not apply here; releases are created with `gh release create`.
 - **Untracked, not ours:** `PR_DESCRIPTION.md` — leave it.
 
+## v3.2.1 (2026-12-25) — error dialog on launch, `ITaskbarList.HrInit` — released
+- **Symptom:** `NotImplementedException (0x80004001)` at `ITaskbarList.HrInit()` ~1 s into every Player launch (7 of 7 launches in the 22–24 Dec logs, all in one Windows session; gone after the 25 Dec reboot). The global handler opened the error dialog and then terminates ZeroStrap.
+- **Cause:** on `TaskbarButtonCreated`, WPF calls `HrInit` for any window with a `TaskbarItemInfo` and throws if it fails. `HrInit` depends on the first `Shell_TrayWnd` having the `TaskbandHWND` property; on the owner's PC that window belongs to ZeroBar (ManagedShell). Why the property was missing in that session is not proven.
+- **Change:** `UI/Utility/TaskbarButtonGuard.cs` hooks the message before WPF, checks `TaskbarProgress.IsAvailable`, and skips only the taskbar button progress when it fails (logged as `TaskbarButtonGuard::Hook`). Attached in `WpfUiWindow.OnSourceInitialized` and `ByfronDialog`.
+- **Verified:** 1384/1384 tests (3 new in `TaskbarButtonGuardTests`, with a fake TaskbarList COM class). Fluent, FluentAero, ClassicFluent, Byfron and Custom dialogs: all throw without the guard, none with it. Not tried in a real Roblox launch.
+- **Building on this PC:** the `wpfui` submodule is not initialised and SDK 6.0.428 (`global.json`) is not installed, only 11.0.100. The build above ran in a temporary clone with the submodule initialised and `global.json` removed.
+- **Release:** version 3.2.1 in `ZeroStrap.csproj`, new `RELEASE_NOTES.md`, zip at `artifacts/ZeroStrap-3.2.1-win-x64.zip` (git-ignored; only `ZeroStrap.exe`, like 3.2.0). Same 49 bundled files as 3.2.0. Release tests 1384/1384. Real 3.2.0 and 3.2.1 executables checked with a simulated broken taskbar: 3.2.0 throws in all five dialogs, 3.2.1 in none.
+- **Testing trap:** running a build from `%LocalAppData%\Temp` silently upgrades the installed ZeroStrap (`Installer.HandleUpgrade`), and pumping the dispatcher after `new App()` in a test runs the real startup.
+- **Published like v3.2.0:** branch `release-3.2.1`, PR to `main`, `gh release create v3.2.1` with the local zip. Every install auto-updates on its next launch. **Next step:** the owner confirms a real Roblox launch with 3.2.1.
+
 ## Status (2026-11-01)
 
 | Phase | Commit | State |

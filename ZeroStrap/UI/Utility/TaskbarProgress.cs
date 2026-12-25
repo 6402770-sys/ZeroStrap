@@ -59,6 +59,32 @@ namespace ZeroStrap.UI.Utility
 
         private static Lazy<ITaskbarList3> _taskbarInstance = new Lazy<ITaskbarList3>(() => (ITaskbarList3)new TaskbarInstance());
 
+        /// <summary>
+        /// Whether the taskbar accepts ITaskbarList right now. Uses a new instance on purpose: the answer changes when
+        /// Explorer (or a third-party taskbar) restarts.
+        /// </summary>
+        public static bool IsAvailable(out int hresult)
+        {
+            object? instance = null;
+
+            try
+            {
+                instance = new TaskbarInstance();
+                hresult = ((ITaskbarList3)instance).HrInit();
+            }
+            catch (Exception ex)
+            {
+                hresult = ex.HResult;
+            }
+            finally
+            {
+                if (instance is not null)
+                    Marshal.ReleaseComObject(instance);
+            }
+
+            return hresult >= 0;
+        }
+
         private static TaskbarStates ConvertEnum(TaskbarItemProgressState state)
         {
             return state switch
