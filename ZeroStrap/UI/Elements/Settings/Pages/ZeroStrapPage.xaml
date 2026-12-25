@@ -24,20 +24,6 @@
             <ui:ToggleSwitch IsChecked="{Binding UpdateCheckingEnabled, Mode=TwoWay}" />
         </controls:OptionControl>
 
-        <controls:OptionControl 
-            Header="{x:Static resources:Strings.Menu_ZeroStrap_Analytics_Title}"
-            Description="{Binding Source={x:Static resources:Strings.Menu_ZeroStrap_Analytics_Description}, Converter={StaticResource StringFormatConverter}, ConverterParameter='https://bloxstraplabs.com/wiki/info/privacy-policy/'}">
-            <ui:ToggleSwitch IsChecked="{Binding AnalyticsEnabled, Mode=TwoWay}" />
-        </controls:OptionControl>
-
-        <!-- This does not need i18n as this is locked behind "Developer Mode" -->
-        <controls:OptionControl
-            Visibility="{Binding Path=WebEnvironmentVisibility, Mode=OneTime}"
-            Header="Web environment" 
-            Description="Site to use for metrics">
-            <ComboBox Width="200" Padding="10,5,10,5" ItemsSource="{Binding WebEnvironments, Mode=OneWay}" SelectedValue="{Binding WebEnvironment, Mode=TwoWay}" />
-        </controls:OptionControl>
-
         <ui:CardExpander Margin="0,8,0,0" IsExpanded="True">
             <ui:CardExpander.Header>
                 <Grid>

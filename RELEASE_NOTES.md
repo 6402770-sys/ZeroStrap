@@ -1,14 +1,15 @@
-# ZeroStrap v3.2.1
+# ZeroStrap v3.2.2
 
-A small fix release: launching Roblox no longer opens an error dialog when the Windows taskbar can't show ZeroStrap's progress.
+A small privacy release: ZeroStrap no longer has any analytics.
 
-## Fixes
+## Changes
 
-- **Error dialog while launching Roblox** — on some PCs, usually with a third-party taskbar, Windows refuses the progress shown on ZeroStrap's taskbar button. ZeroStrap treated that as a crash ("The method or operation is not implemented") in the middle of the launch. It now skips only the taskbar progress and keeps launching
+- **Analytics removed** — ZeroStrap used to try to send usage statistics (installs, updates, uninstalls, the Roblox channel and failed downloads) to a server that doesn't exist. That code is gone, together with the "Enable sending of analytics" option in the installer and in settings
+- Your settings are kept; nothing to do on your side
 
 ## Install
 
-1. Download `ZeroStrap-3.2.1-win-x64.zip` below and extract it
+1. Download `ZeroStrap-3.2.2-win-x64.zip` below and extract it
 2. Run `ZeroStrap.exe` (an existing install is updated in place)
 3. If prompted, install the [.NET 6 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/6.0)
 

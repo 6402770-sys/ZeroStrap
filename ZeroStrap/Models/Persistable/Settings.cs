@@ -31,11 +31,9 @@ namespace ZeroStrap.Models.Persistable
         public bool UseMemoryFlagInjection { get; set; } = false;
         public bool EnableMemoryFlagWatchdog { get; set; } = false;
         public bool WPFSoftwareRender { get; set; } = false;
-        public bool EnableAnalytics { get; set; } = true;
         public bool BackgroundUpdatesEnabled { get; set; } = false;
         public bool DebugDisableVersionPackageCleanup { get; set; } = false;
         public string? SelectedCustomTheme { get; set; } = null;
-        public WebEnvironment WebEnvironment { get; set; } = WebEnvironment.Production;
 
         // integration configuration
         public bool EnableActivityTracking { get; set; } = true;
