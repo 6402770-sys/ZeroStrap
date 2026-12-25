@@ -6,6 +6,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Shell;
 
 using ZeroStrap.UI.Elements.Bootstrapper.Base;
+using ZeroStrap.UI.Utility;
 using ZeroStrap.UI.ViewModels.Bootstrapper;
 
 namespace ZeroStrap.UI.Elements.Bootstrapper
@@ -123,6 +124,13 @@ namespace ZeroStrap.UI.Elements.Bootstrapper
 
             InitializeComponent();
         }
+
+        protected override void OnSourceInitialized(EventArgs e)
+        {
+            base.OnSourceInitialized(e);
+            TaskbarButtonGuard.Attach(this);
+        }
+
         private void Window_Closing(object sender, CancelEventArgs e)
         {
             if (!_isClosing)
