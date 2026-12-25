@@ -8,27 +8,11 @@ namespace ZeroStrap.UI.ViewModels.Settings
 {
     public class ZeroStrapViewModel : NotifyPropertyChangedViewModel
     {
-        public WebEnvironment[] WebEnvironments => Enum.GetValues<WebEnvironment>();
-
         public bool UpdateCheckingEnabled
         {
             get => App.Settings.Prop.CheckForUpdates;
             set => App.Settings.Prop.CheckForUpdates = value;
         }
-
-        public bool AnalyticsEnabled
-        {
-            get => App.Settings.Prop.EnableAnalytics;
-            set => App.Settings.Prop.EnableAnalytics = value;
-        }
-
-        public WebEnvironment WebEnvironment
-        {
-            get => App.Settings.Prop.WebEnvironment;
-            set => App.Settings.Prop.WebEnvironment = value;
-        }
-
-        public Visibility WebEnvironmentVisibility => App.Settings.Prop.DeveloperMode ? Visibility.Visible : Visibility.Collapsed;
 
         public bool ShouldExportConfig { get; set; } = true;
 

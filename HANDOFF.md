@@ -14,7 +14,13 @@ Read this first in a new session. Keep it short and factual; update it at each m
 - **Building on this PC:** the `wpfui` submodule is not initialised and SDK 6.0.428 (`global.json`) is not installed, only 11.0.100. The build above ran in a temporary clone with the submodule initialised and `global.json` removed.
 - **Release:** version 3.2.1 in `ZeroStrap.csproj`, new `RELEASE_NOTES.md`, zip at `artifacts/ZeroStrap-3.2.1-win-x64.zip` (git-ignored; only `ZeroStrap.exe`, like 3.2.0). Same 49 bundled files as 3.2.0. Release tests 1384/1384. Real 3.2.0 and 3.2.1 executables checked with a simulated broken taskbar: 3.2.0 throws in all five dialogs, 3.2.1 in none.
 - **Testing trap:** running a build from `%LocalAppData%\Temp` silently upgrades the installed ZeroStrap (`Installer.HandleUpgrade`), and pumping the dispatcher after `new App()` in a test runs the real startup.
-- **Published like v3.2.0:** branch `release-3.2.1`, PR to `main`, `gh release create v3.2.1` with the local zip. Every install auto-updates on its next launch. **Next step:** the owner confirms a real Roblox launch with 3.2.1.
+- **Published like v3.2.0:** branch `release-3.2.1`, PR to `main`, `gh release create v3.2.1` with the local zip. Every install auto-updates on its next launch. **Confirmed on the owner's PC (2026-12-25):** 3.2.0 auto-updated to 3.2.1 and Roblox started without the error; the taskbar was healthy, so the guard itself has only run in the simulation.
+
+## v3.2.2 (2026-12-25) — analytics removed — released
+- Owner asked for it: everything posted to `services.zerostraplabs.com` (host does not resolve). Gone: `App.SendStat`, `SendLog` (would have uploaded the whole log on a crash in tag builds), `WebUrl`, `WebEnvironment`, the `EnableAnalytics` setting, and its options in the installer and the legacy settings page.
+- Old `Settings.json` files still load; the two removed keys are dropped on the next save (`SettingsCompatibilityTests`). The three Analytics strings stay in the 36 `.resx` files, unused.
+- Verified: 1385/1385 Release tests; both changed pages rendered.
+- Published like v3.2.1: branch `release-3.2.2`, PR to `main`, `gh release create v3.2.2` with `artifacts/ZeroStrap-3.2.2-win-x64.zip`.
 
 ## Status (2026-11-01)
 

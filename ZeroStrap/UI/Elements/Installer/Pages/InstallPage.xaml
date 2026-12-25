@@ -65,13 +65,5 @@
                 <ui:ToggleSwitch IsChecked="{Binding CreateStartMenuShortcuts, Mode=TwoWay}" />
             </controls:OptionControl>
         </Grid>
-
-        <TextBlock Style="{StaticResource ZeroSectionTitleStyle}" Text="{x:Static resources:Strings.Common_Analytics}" Margin="{DynamicResource ZeroSectionMargin}" />
-        <controls:MarkdownTextBlock FontSize="14" MarkdownText="{Binding Source={x:Static resources:Strings.Menu_ZeroStrap_Analytics_Description}, Converter={StaticResource StringFormatConverter}, ConverterParameter='https://bloxstraplabs.com/wiki/info/privacy-policy/'}" TextWrapping="Wrap" />
-
-        <controls:OptionControl 
-            Header="{x:Static resources:Strings.Menu_ZeroStrap_Analytics_Title}">
-            <ui:ToggleSwitch IsChecked="{Binding AnalyticsEnabled, Mode=TwoWay}" />
-        </controls:OptionControl>
     </StackPanel>
 </ui:UiPage>
